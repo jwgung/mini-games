@@ -3,13 +3,13 @@
 const $=id=>document.getElementById(id);
 const START=SIZES.map((_,l)=>SIZES.slice(0,l).reduce((a,b)=>a+b,0)), levelOf=i=>START.filter(a=>a<=i).length-1;
 const TX={
- ko:{title:'데굴데굴 고슴도치',lang:'English',undo:'되돌리기',reset:'처음부터',hint:'힌트',list:'문제 목록',prev:'이전 문제',next:'다음 문제',again:'다시 풀기',close:'닫기',inst:'앱 설치',ios:'Safari의 공유 버튼을 누르고 "홈 화면에 추가"를 선택하세요.',on:'소리 켜짐',off:'소리 꺼짐',view:'시점',views:['탑뷰','쿼터뷰'],
+ ko:{title:'데굴데굴 고슴도치',lang:'English',undo:'되돌리기',reset:'처음부터',hint:'힌트',list:'문제 목록',prev:'이전 문제',next:'다음 문제',again:'다시 풀기',close:'닫기',hub:'게임 목록',inst:'앱 설치',ios:'Safari의 공유 버튼을 누르고 "홈 화면에 추가"를 선택하세요.',on:'소리 켜짐',off:'소리 꺼짐',view:'시점',views:['탑뷰','쿼터뷰'],
   name:(l,n)=>`${l}단계 ${n}번`,level:l=>`${l}단계`,solved:'푼 문제',
   tip:['밀어서 굴리세요. 낮은 울타리를 다리 사이에 끼우면 넘어갑니다.','오소리가 있는 칸에는 놓을 수 없습니다.','오소리를 다리 사이에 두고 지나갈 수 있습니다.'],
   play:'밀거나 화살표를 눌러 굴리세요.',badger:'오소리가 있는 칸이라 굴릴 수 없습니다.',wall:'높은 울타리에 막혀 굴릴 수 없습니다.',gate:'다리 사이에 낮은 울타리를 끼워야 넘어갈 수 있습니다.',hinted:'노란 화살표 방향으로 굴리세요.',
   win:'탈출 성공',done:n=>`푼 문제 ${n} / ${PUZZLES.length}`,
   board:'게임 보드. 방향키로 고슴도치를 굴립니다.',how:[['목표','낮은 울타리를 다리 사이에 끼우고 넘어 엄마에게 갑니다.'],['굴리기','민 방향으로 한 번 넘어갑니다. 어두운 고슴도치가 아래층입니다.'],['오소리','칸이 겹치면 안 됩니다. 다리 사이는 됩니다.']]},
- en:{title:'Rolling Hedgehogs',lang:'한국어',undo:'Undo',reset:'Restart',hint:'Hint',list:'Puzzles',prev:'Previous puzzle',next:'Next puzzle',again:'Play again',close:'Close',inst:'Install app',ios:'In Safari, tap the Share button, then choose "Add to Home Screen".',on:'Sound on',off:'Sound off',view:'View',views:['Top','Angled'],
+ en:{title:'Rolling Hedgehogs',lang:'한국어',undo:'Undo',reset:'Restart',hint:'Hint',list:'Puzzles',prev:'Previous puzzle',next:'Next puzzle',again:'Play again',close:'Close',hub:'All games',inst:'Install app',ios:'In Safari, tap the Share button, then choose "Add to Home Screen".',on:'Sound on',off:'Sound off',view:'View',views:['Top','Angled'],
   name:(l,n)=>`Level ${l}, puzzle ${n}`,level:l=>`Level ${l}`,solved:'Solved',
   tip:['Push to roll. Straddle the low hedge with the legs to get over it.','You can’t land on a badger.','You can pass with a badger between the legs.'],
   play:'Push, or tap an arrow, to roll.',badger:'A badger is on that spot.',wall:'The high hedge is in the way.',gate:'Straddle the low hedge with the legs to get over it.',hinted:'Roll in the direction of the yellow arrow.',
@@ -23,7 +23,8 @@ const numbered=(o,at)=>{const map=m=>Object.fromEntries(Object.entries(m||{}).ma
 try{const read=k=>{const o=JSON.parse(localStorage.getItem(k));return o&&typeof o==='object'?o:null},no=new Map(PUZZLES.map((p,i)=>[p.id,i]));let o;
   if(o=read(KEY)){S=numbered(o,k=>no.get(k)??-1);rest=Object.fromEntries(Object.entries(o.s||{}).filter(([k])=>!no.has(k)))}else if(o=read('rolling-hedgehogs-2'))S=numbered(o,k=>OLD300[k]??-1);else if(o=read('rolling-hedgehogs-1'))S=numbered(o,k=>OLD60[k]??-1);
 }catch(e){}
-if(!PUZZLES[S.i])S.i=0;if(!PITCH[S.view])S.view=0;if(!TX[S.lang])S.lang=/^ko/i.test(navigator.language||'ko')?'ko':'en';
+if(!PUZZLES[S.i])S.i=0;if(!PITCH[S.view])S.view=0;if(!TX[S.lang])try{S.lang=JSON.parse(localStorage.getItem('mini-games-1')).lang}catch(e){}   // 게임 목록에서 고른 언어
+if(!TX[S.lang])S.lang=/^ko/i.test(navigator.language||'ko')?'ko':'en';
 const save=()=>{const ids=m=>Object.fromEntries(Object.entries(m).filter(([,v])=>v).map(([k,v])=>[PUZZLES[k].id,v]));try{localStorage.setItem(KEY,JSON.stringify({...S,i:PUZZLES[S.i].id,m:ids(S.m),s:{...rest,...ids(S.s)}}))}catch(e){}};
 const t=()=>TX[S.lang], calm=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
 
@@ -164,7 +165,7 @@ function words(){const x=t();$('count').innerHTML=icon('ok')+`<span>${x.solved}<
   $('snd').innerHTML=icon(S.snd?'on':'off');$('snd').setAttribute('aria-label',S.snd?x.on:x.off);$('snd').title=S.snd?x.on:x.off;$('snd').setAttribute('aria-pressed',!!S.snd);
   $('cam').setAttribute('aria-label',x.view);VIEWS.forEach((k,v)=>{$(k).innerHTML=icon(k)+`<span>${x.views[v]}</span>`;$(k).setAttribute('aria-pressed',S.view===v)})
   $('lang').innerHTML=icon('globe')+`<span>${x.lang}</span>`;for(const id of ['prev','next'])$(id).setAttribute('aria-label',x[id]);
-  $('go').innerHTML=`<span>${x.next}</span>`+icon('next');$('again').innerHTML=icon('reset')+`<span>${x.again}</span>`;$('lt').textContent=x.list;$('inst').innerHTML=icon('inst')+`<span>${x.inst}</span>`;$('ios').textContent=x.ios;$('shut').setAttribute('aria-label',x.close);
+  $('go').innerHTML=`<span>${x.next}</span>`+icon('next');$('again').innerHTML=icon('reset')+`<span>${x.again}</span>`;$('lt').textContent=x.list;$('inst').innerHTML=icon('inst')+`<span>${x.inst}</span>`;$('ios').textContent=x.ios;$('shut').setAttribute('aria-label',x.close);$('hub').setAttribute('aria-label',$('hub').title=x.hub);
   $('name').textContent=x.name(levelOf(S.i)+1,S.i-START[levelOf(S.i)]+1);say(tipKey);info();how();if($('list').open)list();
   if(!$('win').hidden){$('wt').textContent=x.win;$('wr').textContent=x.done(solved())}
 }

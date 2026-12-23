@@ -9,12 +9,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#6cc3ee">
 <style>
-@font-face{font-family:"DP Title";src:url(fonts/title-latin.woff2?v=95f52f34) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
-@font-face{font-family:"DP Title";src:url(fonts/title-ko.woff2?v=95f52f34) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
-@font-face{font-family:"DP Text";font-weight:400;src:url(fonts/text-latin.woff2?v=95f52f34) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
-@font-face{font-family:"DP Text";font-weight:400;src:url(fonts/text-ko.woff2?v=95f52f34) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
-@font-face{font-family:"DP Text";font-weight:600;src:url(fonts/bold-latin.woff2?v=95f52f34) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
-@font-face{font-family:"DP Text";font-weight:600;src:url(fonts/bold-ko.woff2?v=95f52f34) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
+@font-face{font-family:"DP Title";src:url(fonts/title-latin.woff2?v=0ccdd1db) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
+@font-face{font-family:"DP Title";src:url(fonts/title-ko.woff2?v=0ccdd1db) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
+@font-face{font-family:"DP Text";font-weight:400;src:url(fonts/text-latin.woff2?v=0ccdd1db) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
+@font-face{font-family:"DP Text";font-weight:400;src:url(fonts/text-ko.woff2?v=0ccdd1db) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
+@font-face{font-family:"DP Text";font-weight:600;src:url(fonts/bold-latin.woff2?v=0ccdd1db) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
+@font-face{font-family:"DP Text";font-weight:600;src:url(fonts/bold-ko.woff2?v=0ccdd1db) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#6cc3ee,#172848);--ink:light-dark(#12314a,#eaf4ff);--card:light-dark(#fffaea,#2a4370);--soft:light-dark(#1f4a69,#b9cfe8);--line:light-dark(#3a93c2,#0c1830);--go:light-dark(#c8321f,#ffcb2e);--gt:light-dark(#fff,#2b1c00)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -34,38 +34,38 @@ header .b{font-size:15px;padding:6px 10px}
 #cv{display:block;width:100%;height:100%}
 #stage,#cam{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #cam{grid-area:cam;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:3px}#cam .b{min-height:64px;font-size:19px;touch-action:none}#cam .b.on{background:var(--go);color:var(--gt)}#cam .i{width:28px;height:28px;stroke-width:3}
-#bar{grid-area:bar;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#bar{grid-area:bar;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #win{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(330px,92%);background:var(--card);border-radius:20px;padding:16px;text-align:center;box-shadow:0 6px 0 var(--line),0 14px 30px #0005}
 #win[hidden]{display:none}#wt{font-size:30px;line-height:1.1}#wr{margin:6px 0 12px;font-size:16px;line-height:1.4}#go{width:100%;min-height:52px;font-size:20px}
 .go{background:var(--go);color:var(--gt)}
 #how{grid-area:how;align-content:start;list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}#how li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center}
 #how canvas{display:block;width:112px;height:78px;border-radius:12px;background:#a9dcf5}#how p{margin:0;font-size:16px;line-height:1.4}#how b{display:block;font-size:20px;line-height:1.2}
 #app{grid-area:app}#app .b{width:100%}#app p{margin:8px 0 0;font-size:15px;line-height:1.4;text-align:center}#app [hidden]{display:none}
-@media(max-width:430px){#bar{gap:6px}#bar .b{flex-direction:column;gap:2px;font-size:clamp(13px,4vw,15px);padding:6px 2px;min-height:58px}#lang span{display:none}}
+@media(max-width:430px){#bar{gap:6px}#bar .b{flex-direction:column;gap:2px;font-size:clamp(13px,4vw,15px);padding:6px 2px;min-height:58px}#lang span{display:none}h1{font-size:5.8vw}}
 @media(min-width:900px){main{max-width:1180px;grid-template-columns:minmax(0,1fr) 350px;column-gap:36px;row-gap:14px;grid-template-rows:auto auto auto auto auto 1fr auto;grid-template-areas:"stage head" "stage nav" "stage tip" "stage bar" "stage cam" "stage how" "stage app";padding:22px 28px}
  #stage{height:clamp(420px,calc(100dvh - 48px),860px);margin:0}header{flex-wrap:wrap}h1{flex:1 0 100%;font-size:42px}#cam .b{min-height:52px}#how canvas{width:126px;height:88px}#how li{grid-template-columns:126px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.b:active,.b.on{transform:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.400 13.500A7.800 7.800 0 1 0 6.200 6.600L4 8.800M4 4v4.800h4.800"/></symbol>
-<symbol id="i-list" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
 <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H5M11 5.500 4.500 12l6.500 6.500"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M4 12h15M13 5.500l6.500 6.500-6.500 6.500"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.500 5v14M15.500 5v14" stroke-width="3.400"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.500 5v14l11-7z"/></symbol>
 <symbol id="i-on" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l5 4v-13l-5 4zM16 9.200a4 4 0 0 1 0 5.600M18.700 6.500a7.800 7.800 0 0 1 0 11"/></symbol>
 <symbol id="i-off" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500l5 4v-13l-5 4zM16.200 9.700l4.600 4.600M20.800 9.700l-4.600 4.600"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.500 12 4.500l8 7M6.500 9.800V19.500h11V9.800M10.200 19.500v-5h3.600v5"/></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3.300 12h17.400M12 3c3.600 3.500 3.600 14.500 0 18M12 3c-3.600 3.500-3.600 14.500 0 18"/></symbol>
 <symbol id="i-inst" viewBox="0 0 24 24"><path d="M12 3.500v11M7.500 10.500 12 15l4.500-4.500M4.500 16.500v4h15v-4"/></symbol></svg>
 <main>
-<header><h1 id="title">똥 피하기</h1><button type="button" class="b" id="lang">English</button><button type="button" class="b" id="snd" aria-label="소리"></button></header>
+<header><h1 id="title">똥 피하기</h1><a class="b" id="hub" href="../" aria-label="게임 목록" title="게임 목록"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg></a><button type="button" class="b" id="lang">English</button><button type="button" class="b" id="snd" aria-label="소리"></button></header>
 <div id="nav"><span id="level"></span><span id="score">0</span><span id="best"></span></div>
 <p id="tip" role="status">왼쪽과 오른쪽으로 움직여 똥을 피하세요.</p>
 <div id="stage"><canvas id="cv" role="img"></canvas>
 <section id="win" aria-live="polite"><h2 id="wt"></h2><p id="wr"></p><button type="button" class="b go" id="go"></button></section></div>
 <div id="cam" role="group"><button type="button" class="b" id="left"></button><button type="button" class="b" id="right"></button></div>
-<div id="bar"><button type="button" class="b" id="pause">일시정지</button><button type="button" class="b" id="reset">처음부터</button><a class="b" id="list" href="../">게임 목록</a></div>
+<div id="bar"><button type="button" class="b" id="pause">일시정지</button><button type="button" class="b" id="reset">처음부터</button></div>
 <ul id="how"></ul>
 <div id="app"><button type="button" class="b" id="inst" hidden></button><p id="ios" role="status" hidden></p></div>
 </main>
-<script src="engine.js?v=95f52f34"></script><script src="draw.js?v=95f52f34"></script><script src="game.js?v=95f52f34"></script>
+<script src="engine.js?v=0ccdd1db"></script><script src="draw.js?v=0ccdd1db"></script><script src="game.js?v=0ccdd1db"></script>
 </body></html>

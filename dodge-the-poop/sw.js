@@ -1,5 +1,5 @@
 // 오프라인 실행: 첫 방문 때 게임 파일을 모두 저장한다. V는 tools/build.py가 파일 내용의 해시로 바꾼다
-const V = "95f52f34", PREFIX = "mini-games-dodge-the-poop-", CACHE = PREFIX + V, Q = "?v=" + V;
+const V = "0ccdd1db", PREFIX = "mini-games-dodge-the-poop-", CACHE = PREFIX + V, Q = "?v=" + V;
 const FILES = ["engine.js" + Q, "draw.js" + Q, "game.js" + Q, "art.webp" + Q, "manifest.webmanifest", "icons/icon-192.png",
   "fonts/title-latin.woff2" + Q, "fonts/title-ko.woff2" + Q, "fonts/text-latin.woff2" + Q, "fonts/text-ko.woff2" + Q, "fonts/bold-latin.woff2" + Q, "fonts/bold-ko.woff2" + Q];
 
