@@ -60,7 +60,8 @@ header .b{font-size:15px;padding:6px 10px;text-decoration:none}
 #app{grid-area:app}#app .b{width:100%}#ios{margin:8px 0 0;font-size:15px;line-height:1.4;text-align:center}
 #rec{grid-area:rec;margin:4px 0 0;font-size:15px;color:var(--soft);cursor:default;user-select:none;display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:center;align-items:center}
 #rec span{display:flex;gap:3px}#rec i{flex:0 0 6px;height:6px;border-radius:50%;background:var(--line)}#rec .on{background:var(--sun)}
-@media(max-width:430px){#bar{gap:6px}#bar .b{flex-direction:column;gap:2px;font-size:clamp(13px,4vw,15px);padding:6px 2px;min-height:58px}#lang span{display:none}h1{font-size:5.8vw}#cam{gap:6px}}
+@media(max-width:540px){#bar{gap:6px}#bar .b{flex-direction:column;gap:2px;font-size:clamp(13px,4vw,15px);padding:6px 2px;min-height:58px}}
+@media(max-width:430px){#lang span{display:none}h1{font-size:5.8vw}#cam{gap:6px}}
 @media(min-width:900px){main{--w:clamp(360px,calc((100dvh - 86px)/1.04),760px);max-width:none;justify-content:center;grid-template-columns:minmax(0,var(--w)) 350px;column-gap:36px;row-gap:14px;grid-template-rows:auto auto auto auto auto auto 1fr auto;grid-template-areas:"stage head" "stage nav" "stage tip" "stage bar" "stage cam" "stage rec" "stage how" "stage app";padding:22px 28px}
  #stage{align-self:start}#win{bottom:max(0px,calc(var(--w)*.18 - 67px))}header{flex-wrap:wrap}h1{flex:1 0 100%;font-size:42px}#bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #how{grid-area:how;align-content:start;margin:10px 0 0;display:grid;gap:10px}#how div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center}#how svg{display:block;width:112px;height:62px;background:var(--deep);border-radius:12px}#how p{margin:0}#how b{display:block;font-weight:400;font-size:20px;line-height:1.2}#how span{display:block;font-size:16px;line-height:1.4}#how #note{font-size:15px;color:var(--soft);line-height:1.4}
@@ -151,7 +152,8 @@ function solve(holes,fixed,rand){
 const KEY="pentomino-calendar-v1",pad=n=>String(n).padStart(2,"0");
 const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),parse=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const today=()=>iso(new Date());
-const sysLang=(navigator.language||"").toLowerCase().startsWith("ko")?"ko":"en";
+// 고른 언어가 없으면 게임 목록에서 고른 언어, 그것도 없으면 브라우저 언어
+const sysLang=(()=>{try{const l=JSON.parse(localStorage.getItem("mini-games-1")).lang;if(l==="ko"||l==="en")return l}catch(e){}return(navigator.language||"").toLowerCase().startsWith("ko")?"ko":"en"})();
 let store={done:{},more:{},sound:true,lv:1,games:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.games)store={...store,...s};for(const g of Object.values(store.games))if(g.win)store[g.x?"more":"done"][g.date]??=1}catch{}
 let G=null,sel=-1,drag=null,bad=[],cs=40,bx=0,by=0,slots=[];
