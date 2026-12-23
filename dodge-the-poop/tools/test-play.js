@@ -1,0 +1,51 @@
+// 모의 플레이 검사. 사용: node tools/test-play.js [그림을 저장할 폴더] (npm jsdom, @napi-rs/canvas 필요. NODE_PATH로 위치 지정)
+const fs=require('fs'),path=require('path'),{JSDOM}=require('jsdom'),{createCanvas,loadImage,GlobalFonts}=require('@napi-rs/canvas'),D=path.join(__dirname,'..')+'/',OUT=process.argv[2];
+let art;const E=require(D+'engine.js');
+function boot({w=390,h=420,store,lang='ko-KR',dpr=2,ua}={}){
+  const html=fs.readFileSync(D+'index.html','utf8').replace(/<script src[^]*?<\/script>/g,'').replace(/<link[^>]*>/g,''),dom=new JSDOM(html,{url:'https://example.test/mini-games/dodge-the-poop/',runScripts:'outside-only'}),W=dom.window,errs=[];
+  let now=1000,raf=[],timers=[];W.requestAnimationFrame=f=>raf.push(f);W.performance.now=()=>now;W.setTimeout=(f,ms)=>timers.push([now+ms,f]);Object.defineProperty(W.navigator,'language',{value:lang});
+  if(store!==undefined)W.localStorage.setItem('dodge-the-poop-1',store);
+  W.HTMLCanvasElement.prototype.getContext=function(){if(!this._c||this._c.width!==this.width||this._c.height!==this.height){this._c=createCanvas(this.width,this.height);this._p=null}const me=this;return this._g??=new Proxy({},{get:(_,k)=>{me.getContext();const c=me._c.getContext('2d'),v=c[k];return typeof v==='function'?v.bind(c):v},set:(_,k,v)=>{me.getContext();me._c.getContext('2d')[k]=v;return true}})};
+  Object.defineProperty(W.HTMLCanvasElement.prototype,'clientWidth',{get(){return this.id==='cv'?w:112}});Object.defineProperty(W.HTMLCanvasElement.prototype,'clientHeight',{get(){return this.id==='cv'?h:78}});
+  W.HTMLCanvasElement.prototype.getBoundingClientRect=()=>({left:0,top:0,width:w,height:h});W.devicePixelRatio=dpr;W.ResizeObserver=class{constructor(f){W._ro=f}observe(){}};
+  W.Image=function(){return {}};W.addEventListener('error',e=>errs.push(e.message));
+  let src=['engine','draw','game'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n;\n').replace("const cv=$('cv')","window.T={art,get G(){return G},get mode(){return mode},set G(v){G=v}};const cv=$('cv')");
+  W.eval(src);W.T.art.img=art;W.T.art.ready();
+  const $=i=>W.document.getElementById(i),run=(ms,dt=1000/60)=>{const end=now+ms;while(now<end-1e-6){now+=dt;for(const x of timers.filter(x=>x[0]<=now)){timers.splice(timers.indexOf(x),1);x[1]()}const q=raf;raf=[];q.forEach(f=>f(now))}};
+  const key=(t,k,o={})=>(o.on||W.document.body).dispatchEvent(new W.KeyboardEvent(t,{key:k,bubbles:true,cancelable:true,...o})),ptr=(t,id,x,on=$('cv'),b=0)=>{const e=new W.MouseEvent(t,{clientX:x,clientY:9,button:b,bubbles:true,cancelable:true});Object.defineProperty(e,'pointerId',{value:id});on.dispatchEvent(e)};
+  return {size:v=>h=v,W,$,run,key,ptr,errs,T:W.T,calm:()=>{W.T.G.next=1e9;W.T.G.nextItem=1e9},S:()=>JSON.parse(W.localStorage.getItem('dodge-the-poop-1')),shot:n=>OUT&&fs.writeFileSync(`${OUT}/${n}.png`,$('cv')._c.toBuffer('image/png')),pic:(id,n)=>OUT&&fs.writeFileSync(`${OUT}/${n}.png`,$(id)._c.toBuffer('image/png'))};
+}
+const poop=(x,y,o={})=>({x,y,s:1,v:4,kind:'normal',spin:0,...o});
+(async()=>{const m=await loadImage(D+'art.webp');art=createCanvas(m.width,m.height);art.getContext('2d').drawImage(m,0,0);let pass=0,fail=0;const ok=(n,c)=>{c?pass++:(fail++,console.log('FAIL',n))};
+ let r=boot();r.run(100);ok('ready',r.T.mode==='ready'&&!r.$('win').hidden&&r.$('wt').textContent==='준비'&&r.$('pause').disabled);r.shot('ready');for(const i of [0,1,2])r.pic('h'+i,'h'+i);
+ // 시작과 이동
+ r.$('go').click();ok('start',r.T.mode==='play'&&r.$('win').hidden);r.calm();r.key('keydown','ArrowRight');r.run(400);ok('right',r.T.G.x>6);ok('button lit',r.$('right').classList.contains('on'));r.key('keydown','ArrowLeft');r.run(700);ok('last key wins',r.T.G.x<6&&r.T.G.v<0);r.key('keyup','ArrowLeft');r.run(300);ok('back to held key',r.T.G.v>0);r.key('keyup','ArrowRight');r.run(400);ok('stop',r.T.G.v===0);
+ r.run(3000);r.key('keydown','ArrowRight');r.run(3000);ok('right wall',Math.abs(r.T.G.x-9.45)<1e-6);r.key('keyup','ArrowRight');
+ r.ptr('pointerdown',1,20);r.run(200);ok('touch left half',r.T.G.v<0);r.ptr('pointermove',1,380);r.run(300);ok('slide to right half',r.T.G.v>0||r.T.G.x>9.4);r.ptr('pointerup',1,380);r.run(300);ok('touch up',r.T.G.v===0);
+ r.ptr('pointerdown',2,0,r.$('left'));r.run(300);ok('left button',r.T.G.v<0);r.ptr('pointercancel',2,0,r.$('left'));r.run(300);ok('cancel',r.T.G.v===0);
+ // 화면 주사율과 관계없이 같은 거리를 움직인다
+ const far=dt=>{const q=boot();q.$('go').click();q.calm();q.key('keydown','ArrowRight');q.run(400,dt);return q.T.G.x};ok('30/60/120/144Hz',Math.max(...[1000/30,1000/60,1000/120,1000/144].map(far))-Math.min(...[1000/30,1000/60,1000/120,1000/144].map(far))<.35);
+ // 점수, 단계, 일시정지
+ r=boot();r.$('go').click();r.calm();r.T.G.poops=[poop(1,2)];r.run(700);ok('score',r.$('score').textContent==='1'&&!r.T.G.poops.length);r.T.G.score=24;r.T.G.poops=[poop(1,2)];r.run(700);ok('level 2',r.$('level').textContent==='2단계'&&/우산/.test(r.$('tip').textContent));
+ r.T.G.poops=[poop(1,8,{v:.5})];r.$('pause').click();const y=r.T.G.poops[0].y,t0=r.T.G.t;r.run(3000);ok('pause',r.T.mode==='pause'&&r.T.G.poops[0].y===y&&r.T.G.t===t0&&r.$('wt').textContent==='일시정지');r.key('keydown',' ');r.run(200);ok('resume',r.T.mode==='play'&&r.T.G.t-t0<.3);
+ r.W.dispatchEvent(new r.W.Event('blur'));ok('pause on blur',r.T.mode==='pause');r.$('go').click();r.key('keydown','ArrowLeft');Object.defineProperty(r.W.document,'hidden',{value:true,configurable:true});r.W.document.dispatchEvent(new r.W.Event('visibilitychange'));ok('pause when hidden, keys cleared',r.T.mode==='pause'&&!r.$('left').classList.contains('on'));
+ // 우산
+ r=boot();r.$('go').click();r.calm();r.T.G.item={x:5,y:3,rest:0};r.run(700);ok('catch',r.T.G.umb&&!r.T.G.item);r.shot('umbrella');r.T.G.poops=[poop(5,4)];r.run(500);ok('block',!r.T.G.umb&&r.T.mode==='play'&&r.T.G.safe>0&&r.T.G.score===0);r.shot('block');r.T.G.poops=[poop(5,2.2)];r.run(120);ok('safe right after',r.T.mode==='play');r.T.G.poops=[];r.T.G.safe=0;r.T.G.item={x:1,y:3,rest:0};r.run(5500);ok('left umbrella goes away',!r.T.G.item&&!r.T.G.umb);
+ // 종료와 기록
+ r.T.G.score=7;r.T.G.poops=[poop(5,3),poop(2,6)];r.run(500);ok('over',r.T.mode==='over'&&r.S().best===7&&r.$('best').textContent==='최고 7');r.key('keydown',' ');ok('no instant restart',r.T.mode==='over');r.run(900);ok('panel',!r.$('win').hidden&&r.$('wt').textContent==='최고 기록 갱신');r.shot('over');r.key('keydown',' ');ok('again',r.T.mode==='play'&&r.T.G.score===0);r.calm();r.T.G.score=3;r.T.G.poops=[poop(5,3)];r.run(1500);ok('not a record',r.S().best===7&&r.$('wt').textContent==='게임 종료'&&/3개.*7개/.test(r.$('wr').textContent));
+ r.$('lang').click();ok('english',r.$('title').textContent==='Dodge the Poop'&&r.$('wt').textContent==='Game over'&&r.S().lang==='en'&&r.W.document.documentElement.lang==='en');r.$('snd').click();ok('sound off',r.S().snd===0);r.$('reset').click();ok('restart',r.T.mode==='play'&&r.T.G.score===0);ok('no errors',!r.errs.length);
+ for(const s of ['{','null','{"best":"x"}','{"best":-4,"lang":"xx"}','[]']){const q=boot({store:s});q.run(50);ok('bad save '+s,q.$('best').textContent==='최고 0'&&!q.errs.length)}ok('browser language',boot({lang:'en-US'}).$('title').textContent==='Dodge the Poop');ok('hub link',new URL(r.$('list').getAttribute('href'),r.W.location).pathname==='/mini-games/');
+ // 키보드로 누르는 이동 버튼
+ r=boot();r.key('keydown',' ',{on:r.$('left')});ok('focus+space starts',r.T.mode==='play');r.calm();r.run(200);ok('focus+space moves',r.T.G.v<0);r.key('keyup',' ',{on:r.$('left')});r.run(300);ok('stops',r.T.G.v===0);
+ // 크기가 바뀌어도 비율 유지
+ r.T.G.poops=[poop(3,5,{v:0})];const k=5/r.T.G.h;r.size(700);r.W._ro();ok('resize',Math.abs(r.T.G.poops[0].y/r.T.G.h-k)<1e-9&&r.T.G.h>10);
+ // 충돌: 그림이 실제로 겹칠 때만 맞는다
+ let seen=0,bad=0,deep=0;const A=createCanvas(400,400),B=createCanvas(400,400),spr=(c,f,x,y,s)=>{const g=c.getContext('2d');g.clearRect(0,0,400,400);g.drawImage(art,(f%9)*256,Math.floor(f/9)*256,256,256,x-s/2,y-s/2,s,s);return g.getImageData(0,0,400,400).data};
+ for(const s of [.72,1,1.65])for(const f of [0,3,5,7])for(const face of [0])for(let dx=-1.8;dx<=1.8;dx+=.05){const g=E.newGame(9);g.next=1e9;g.nextItem=1e9;g.poops=[poop(5+dx,4,{s,v:3})];while(g.poops.length&&!g.over)E.step(g,0);const u=80,a=spr(A,f,200,340-2.14*u*.44,2.14*u);
+   const over=y=>{const b=spr(B,22,200+dx*u,340-y*u,1.17*s*u);let n=0;for(let i=3;i<a.length;i+=4)if(a[i]>128&&b[i]>128)n++;return n};
+   if(g.over){seen++;if(over(g.hit.y)<20)bad++}else{let n=0;for(let y=2.4;y>.36*s;y-=.1)n=Math.max(n,over(y));if(n>900*s)deep++}}
+ ok('hit only when pictures overlap ('+bad+'/'+seen+')',bad===0&&seen>50);ok('clear overlap always hits ('+deep+')',deep===0);
+ // 피할 길: 새 똥이 떨어질 때 피할 길이 있었으면 떨어진 뒤에도 있다
+ let n=0,trap=0;for(let i=0;i<40;i++){const g=E.newGame(9+i%5);g.t=i*6;g.level=1+i%6;let was=true,len=0;for(let k=0;k<120*20;k++){const before=E.canSurvive(g,g.poops);len=g.poops.length;const p0=new Set(g.poops);g.over=false;g.safe=1;E.step(g,0);const add=g.poops.filter(p=>!p0.has(p));if(add.length){n++;if(before&&!E.canSurvive(g,g.poops.map(p=>({...p,y:p.y}))))trap++}}}ok(`no trap (${trap}/${n})`,trap/n<.01);
+ r=boot({w:760,h:760});r.$('go').click();r.T.G.t=100;r.T.G.level=5;r.T.G.score=101;for(let i=0;i<60&&r.T.mode==='play';i++){r.T.G.safe=1;r.run(200)}r.shot('night');for(const l of [2,3,4]){r.T.G.level=l;for(let i=0;i<40;i++){r.T.G.safe=1;r.run(100)}r.T.G.safe=.001;r.key('keydown',l%2?'ArrowLeft':'ArrowRight');r.T.G.safe=1;r.run(260);r.key('keyup','ArrowLeft');r.key('keyup','ArrowRight');r.shot('level'+l)}
+ console.log('pass',pass,'fail',fail);process.exit(fail?1:0)})();

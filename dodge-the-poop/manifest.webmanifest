@@ -1,0 +1,18 @@
+{
+  "id": "/mini-games/dodge-the-poop/",
+  "name": "똥 피하기",
+  "short_name": "똥 피하기",
+  "description": "떨어지는 똥을 좌우로 움직여 피하는 게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#6cc3ee",
+  "theme_color": "#6cc3ee",
+  "categories": ["games", "arcade"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
