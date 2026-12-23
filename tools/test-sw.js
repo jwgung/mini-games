@@ -1,7 +1,7 @@
 // 서비스 워커 검사: node tools/test-sw.js. 목록 화면과 게임마다 설치, 오프라인 실행, 다른 앱 캐시 보존을 모의로 확인한다
 const fs=require('fs'),path=require('path'),vm=require('vm'),R=path.join(__dirname,'..'),O='https://x.test';let pass=0,fail=0;const ok=(n,c)=>{c?pass++:(fail++,console.log('FAIL',n))};
 const OTHER=['plate-calendar-9163c1b76b','rolling-hedgehogs-c06f86fd'],store=new Map(OTHER.map(k=>[k,new Map([['x',1]])]));let online=true;
-(async()=>{const base={};for(const G of ['','plate-calendar','rolling-hedgehogs','color-bottles','dodge-the-poop']){const D=path.join(R,G),P=G?`/mini-games/${G}/`:'/mini-games/',B=O+P,abs=u=>new URL(typeof u==='string'?u:u.url,B).href;
+(async()=>{const base={};for(const G of ['','plate-calendar','rolling-hedgehogs','color-bottles','bunny-tag','dodge-the-poop']){const D=path.join(R,G),P=G?`/mini-games/${G}/`:'/mini-games/',B=O+P,abs=u=>new URL(typeof u==='string'?u:u.url,B).href;
  class Req{constructor(u,o={}){this.url=abs(u);this.method='GET';this.mode=o.mode||'no-cors'}}
  const res=(b,s,url)=>{const r=new Response(b,{status:s});Object.defineProperty(r,'url',{value:url});return r},fetch_=async u=>{if(!online)throw new TypeError('offline');const p=new URL(abs(u)).pathname.replace(P,'')||'index.html',f=path.join(D,p);return fs.existsSync(f)?res(fs.readFileSync(f),200,abs(u)):res('',404,abs(u))};
  const strip=u=>u.split('?')[0],find=(m,k,o={})=>{const u=abs(k);for(const [q,r] of m)if(o.ignoreSearch?strip(q)===strip(u):q===u)return r.clone()},cache=m=>({put:async(k,r)=>void m.set(abs(k),r),match:async(k,o)=>find(m,k,o),addAll:async l=>{for(const q of l){const r=await fetch_(q);if(!r.ok)throw Error('404 '+abs(q));m.set(abs(q),r)}}});
@@ -11,4 +11,4 @@ const OTHER=['plate-calendar-9163c1b76b','rolling-hedgehogs-c06f86fd'],store=new
  const old=`mini-games-${G||'home'}-old`;store.set(old,new Map());online=true;await run('install');await run('activate');ok((G||'home')+' old cache removed',!store.has(old));online=false;const html=fs.readFileSync(D+'/index.html','utf8');ok((G||'home')+' page offline',(await(await get('./','navigate')).text())===html);
  for(const m of [...html.matchAll(/(?:src|href)="([\w./?=-]+\.\w+[\w?=]*)"/g),...html.matchAll(/url\(([\w./?=-]+)\)/g)].map(m=>m[1]).filter(u=>!/apple-touch/.test(u))){const r=await get(m).catch(()=>null);ok((G||'home')+' offline '+m,r&&r.ok&&(await r.arrayBuffer()).byteLength>0)}
  const id=JSON.parse(fs.readFileSync(D+'/manifest.webmanifest')).id;ok((G||'home')+' id',id===P)}
- ok('other caches kept',OTHER.every(k=>store.has(k)));ok('one cache per app',store.size===OTHER.length+5);console.log('pass',pass,'fail',fail);process.exit(fail?1:0)})();
+ ok('other caches kept',OTHER.every(k=>store.has(k)));ok('one cache per app',store.size===OTHER.length+6);console.log('pass',pass,'fail',fail);process.exit(fail?1:0)})();

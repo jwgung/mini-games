@@ -7,6 +7,7 @@
 | [`plate-calendar/`](plate-calendar/) | 펜토미노 달력 | 날짜 퍼즐 |
 | [`rolling-hedgehogs/`](rolling-hedgehogs/) | 데굴데굴 고슴도치 | 굴리기 퍼즐 |
 | [`color-bottles/`](color-bottles/) | 색깔 물병 정리 | 분류 퍼즐 |
+| [`bunny-tag/`](bunny-tag/) | 토끼 술래잡기 | 몰기 퍼즐 |
 | [`dodge-the-poop/`](dodge-the-poop/) | 똥 피하기 | 아케이드 |
 
 - 게임마다 폴더 하나로 독립되어 있고 빌드 없이 GitHub Pages(main 브랜치)로 공개됩니다.

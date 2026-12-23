@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>미니 게임</title>
-<meta name="claude:search" content="웹게임 네 개를 고르는 목록 화면. 펜토미노 달력(날짜 퍼즐), 데굴데굴 고슴도치(굴리기 퍼즐), 색깔 물병 정리(분류 퍼즐), 똥 피하기(아케이드)를 큰 그림으로 보여 주고 누르면 바로 시작한다. 한국어와 영어를 지원한다. A menu of four free browser games: a pentomino calendar, a rolling hedgehog puzzle, a water sort puzzle and a dodging arcade game.">
-<meta name="description" content="펜토미노 달력, 데굴데굴 고슴도치, 색깔 물병 정리, 똥 피하기">
+<meta name="claude:search" content="웹게임 다섯 개를 고르는 목록 화면. 펜토미노 달력(날짜 퍼즐), 데굴데굴 고슴도치(굴리기 퍼즐), 색깔 물병 정리(분류 퍼즐), 토끼 술래잡기(몰기 퍼즐), 똥 피하기(아케이드)를 큰 그림으로 보여 주고 누르면 바로 시작한다. 한국어와 영어를 지원한다. A menu of five free browser games: a pentomino calendar, a rolling hedgehog puzzle, a water sort puzzle, a bunny-herding puzzle and a dodging arcade game.">
+<meta name="description" content="펜토미노 달력, 데굴데굴 고슴도치, 색깔 물병 정리, 토끼 술래잡기, 똥 피하기">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -10,10 +10,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="미니 게임">
 <style>
-@font-face{font-family:"MG Title";src:url(fonts/title-latin.woff2?v=31501ff6) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
-@font-face{font-family:"MG Title";src:url(fonts/title-ko.woff2?v=31501ff6) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
-@font-face{font-family:"MG Text";font-weight:400;src:url(fonts/text-latin.woff2?v=31501ff6) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
-@font-face{font-family:"MG Text";font-weight:400;src:url(fonts/text-ko.woff2?v=31501ff6) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
+@font-face{font-family:"MG Title";src:url(fonts/title-latin.woff2?v=57eafcaa) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
+@font-face{font-family:"MG Title";src:url(fonts/title-ko.woff2?v=57eafcaa) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
+@font-face{font-family:"MG Text";font-weight:400;src:url(fonts/text-latin.woff2?v=57eafcaa) format("woff2");unicode-range:U+0-2FF,U+2000-22FF;font-display:swap}
+@font-face{font-family:"MG Text";font-weight:400;src:url(fonts/text-ko.woff2?v=57eafcaa) format("woff2");unicode-range:U+1100-11FF,U+3000-D7FF;font-display:swap}
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10151f);--ink:light-dark(#1b2733,#f1f5fa);--btn:light-dark(#e9eef3,#28313f);--line:light-dark(#c3cdd7,#05080d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -32,9 +32,11 @@ main a:hover .pic>*{transform:scale(1.04)}
 #cal{--f:light-dark(#15616d,#0a333a);--c:#f7fbfa;--p:#ffd23f;--q:#17363b}
 #hog{--f:light-dark(#f4bd3f,#3a2c57);--c:light-dark(#3a2110,#fff1d6);--p:light-dark(#b93a1c,#f07a3c);--q:light-dark(#fff,#2a1405)}
 #bottle{--f:light-dark(#cfc2f3,#4a3a80);--c:light-dark(#33215c,#f4eeff);--p:light-dark(#6a3fc0,#ffd43b);--q:light-dark(#fff,#2a1a4a)}
+#bunny{--f:light-dark(#f7c1b8,#6b3249);--c:light-dark(#4a2030,#ffeee8);--p:light-dark(#c13a52,#ffb3a3);--q:light-dark(#fff,#3a1220)}
 #poop{--f:light-dark(#6cc3ee,#1c3258);--c:light-dark(#12314a,#eaf4ff);--p:light-dark(#c8321f,#ffcb2e);--q:light-dark(#fff,#2b1c00)}
 @media(max-width:430px){#lang span{display:none}}
-@media(min-width:800px){header{padding:16px 32px}main{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}main a{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:24px 32px 40px;align-items:end}.pic{order:-1}.pic img,.pic svg{max-height:52vh}h2{font-size:clamp(28px,3vw,42px)}main p{min-height:2.9em}}
+@media(min-width:800px){header{padding:16px 32px}main{display:flex;flex-wrap:wrap}main a{flex:1 1 30%;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:24px 32px 40px;align-items:end}.pic{order:-1}.pic img,.pic svg{max-height:32vh}h2{font-size:clamp(28px,3vw,42px)}main p{min-height:2.9em}}
+@media(min-width:1350px){main a{flex-basis:18%;padding:24px 24px 40px}.pic img,.pic svg{max-height:52vh}h2{font-size:clamp(26px,2.1vw,40px)}}
 @media(prefers-reduced-motion:reduce){.pic img,.pic svg{transition:none}main a:hover .pic>*{transform:none}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-play" viewBox="0 0 24 24"><path d="M7.500 5v14l11-7z"/></symbol>
@@ -47,17 +49,18 @@ main a:hover .pic>*{transform:scale(1.04)}
 <div class="pic"><svg viewBox="0 0 640 560" aria-hidden="true"><g transform="translate(320 285) rotate(-7) scale(112) translate(-2 -2)" stroke-linejoin="round"><rect x="-.22" y="-.22" width="4.44" height="4.44" rx=".22" fill="#082e34"/><rect width="4" height="4" fill="#fffdf5"/><rect x="2" y="1" width="1" height="1" fill="#ffd23f"/>
 <g stroke-width=".12"><g transform="translate(.02 .06)" fill="#0b2a30" stroke="#0b2a30" opacity=".3"><path d="M0.09 0.09L0.91 0.09L0.91 3.09L1.91 3.09L1.91 3.91L0.09 3.91z"/><path d="M1.09 0.09L3.91 0.09L3.91 2.91L3.09 2.91L3.09 0.91L1.09 0.91z"/><path d="M1.09 1.09L1.91 1.09L1.91 2.09L2.91 2.09L2.91 3.09L3.91 3.09L3.91 3.91L2.09 3.91L2.09 2.91L1.09 2.91z"/></g><path d="M0.09 0.09L0.91 0.09L0.91 3.09L1.91 3.09L1.91 3.91L0.09 3.91z" fill="#5aa9e6" stroke="#5aa9e6"/><path d="M0.13 0.13L0.87 0.13L0.87 3.13L1.87 3.13L1.87 3.87L0.13 3.87z" fill="none" stroke="#a9d6f7" stroke-width=".04"/><path d="M1.09 0.09L3.91 0.09L3.91 2.91L3.09 2.91L3.09 0.91L1.09 0.91z" fill="#ef6f5e" stroke="#ef6f5e"/><path d="M1.13 0.13L3.87 0.13L3.87 2.87L3.13 2.87L3.13 0.87L1.13 0.87z" fill="none" stroke="#f9b3a8" stroke-width=".04"/><path d="M1.09 1.09L1.91 1.09L1.91 2.09L2.91 2.09L2.91 3.09L3.91 3.09L3.91 3.91L2.09 3.91L2.09 2.91L1.09 2.91z" fill="#f28fb1" stroke="#f28fb1"/><path d="M1.13 1.13L1.87 1.13L1.87 2.13L2.87 2.13L2.87 3.13L3.87 3.13L3.87 3.87L2.13 3.87L2.13 2.87L1.13 2.87z" fill="none" stroke="#fbc9da" stroke-width=".04"/></g></g>
 <text id="day" x="371" y="248" transform="rotate(-7 371 248)" text-anchor="middle" font-size="62" fill="#17363b" font-family="MG Title,sans-serif"></text></svg></div></a>
-<a id="hog" href="rolling-hedgehogs/"><div><h2>데굴데굴 고슴도치</h2><p>고슴도치를 굴려 엄마에게 보내는 퍼즐</p><span class="play"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>시작</span></span></div><div class="pic"><img src="img/rolling-hedgehogs.webp?v=31501ff6" width="640" height="560" alt=""></div></a>
-<a id="bottle" href="color-bottles/"><div><h2>색깔 물병 정리</h2><p>같은 색 물을 한 병에 모으는 퍼즐</p><span class="play"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>시작</span></span></div><div class="pic"><img src="img/color-bottles.webp?v=31501ff6" width="640" height="560" alt=""></div></a>
-<a id="poop" href="dodge-the-poop/"><div><h2>똥 피하기</h2><p>떨어지는 똥을 좌우로 피하는 아케이드</p><span class="play"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>시작</span></span></div><div class="pic"><img src="img/dodge-the-poop.webp?v=31501ff6" width="640" height="560" alt=""></div></a>
+<a id="hog" href="rolling-hedgehogs/"><div><h2>데굴데굴 고슴도치</h2><p>고슴도치를 굴려 엄마에게 보내는 퍼즐</p><span class="play"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>시작</span></span></div><div class="pic"><img src="img/rolling-hedgehogs.webp?v=57eafcaa" width="640" height="560" alt=""></div></a>
+<a id="bottle" href="color-bottles/"><div><h2>색깔 물병 정리</h2><p>같은 색 물을 한 병에 모으는 퍼즐</p><span class="play"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>시작</span></span></div><div class="pic"><img src="img/color-bottles.webp?v=57eafcaa" width="640" height="560" alt=""></div></a>
+<a id="bunny" href="bunny-tag/"><div><h2>토끼 술래잡기</h2><p>도망가는 토끼를 몰아서 잡는 퍼즐</p><span class="play"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>시작</span></span></div><div class="pic"><img src="img/bunny-tag.webp?v=57eafcaa" width="640" height="560" alt=""></div></a>
+<a id="poop" href="dodge-the-poop/"><div><h2>똥 피하기</h2><p>떨어지는 똥을 좌우로 피하는 아케이드</p><span class="play"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>시작</span></span></div><div class="pic"><img src="img/dodge-the-poop.webp?v=57eafcaa" width="640" height="560" alt=""></div></a>
 </main>
 <script>
 {
-const TX={ko:{title:'미니 게임',lang:'English',play:'시작',inst:'앱 설치',ios:'Safari의 공유 버튼을 누르고 "홈 화면에 추가"를 선택하세요.',cal:['펜토미노 달력','오늘 날짜만 남기고 조각으로 덮는 퍼즐'],hog:['데굴데굴 고슴도치','고슴도치를 굴려 엄마에게 보내는 퍼즐'],bottle:['색깔 물병 정리','같은 색 물을 한 병에 모으는 퍼즐'],poop:['똥 피하기','떨어지는 똥을 좌우로 피하는 아케이드']},
- en:{title:'Mini Games',lang:'한국어',play:'Play',inst:'Install app',ios:'In Safari, tap the Share button, then choose "Add to Home Screen".',cal:['Pentomino Calendar','Cover the board and leave only today’s date'],hog:['Rolling Hedgehogs','Roll the hedgehogs to their mom'],bottle:['Color Bottles','Pour each color into its own bottle'],poop:['Dodge the Poop','Move left and right to dodge what falls']}};
+const TX={ko:{title:'미니 게임',lang:'English',play:'시작',inst:'앱 설치',ios:'Safari의 공유 버튼을 누르고 "홈 화면에 추가"를 선택하세요.',cal:['펜토미노 달력','오늘 날짜만 남기고 조각으로 덮는 퍼즐'],hog:['데굴데굴 고슴도치','고슴도치를 굴려 엄마에게 보내는 퍼즐'],bottle:['색깔 물병 정리','같은 색 물을 한 병에 모으는 퍼즐'],bunny:['토끼 술래잡기','도망가는 토끼를 몰아서 잡는 퍼즐'],poop:['똥 피하기','떨어지는 똥을 좌우로 피하는 아케이드']},
+ en:{title:'Mini Games',lang:'한국어',play:'Play',inst:'Install app',ios:'In Safari, tap the Share button, then choose "Add to Home Screen".',cal:['Pentomino Calendar','Cover the board and leave only today’s date'],hog:['Rolling Hedgehogs','Roll the hedgehogs to their mom'],bottle:['Color Bottles','Pour each color into its own bottle'],bunny:['Bunny Tag','Corner the runaway bunnies'],poop:['Dodge the Poop','Move left and right to dodge what falls']}};
 const KEY='mini-games-1';let lang='';try{lang=JSON.parse(localStorage.getItem(KEY)).lang}catch(e){}if(!TX[lang])lang=/^ko/i.test(navigator.language||'ko')?'ko':'en';
 const $=q=>document.querySelector(q);
-function words(){const x=TX[lang];document.documentElement.lang=lang;document.title=$('#title').textContent=x.title;$('#lang span').textContent=x.lang;$('#lang').setAttribute('aria-label',x.lang);$('#inst span').textContent=x.inst;$('#ios').textContent=x.ios;for(const k of ['cal','hog','bottle','poop']){$(`#${k} h2`).textContent=x[k][0];$(`#${k} p`).textContent=x[k][1];$(`#${k} .play span`).textContent=x.play}}
+function words(){const x=TX[lang];document.documentElement.lang=lang;document.title=$('#title').textContent=x.title;$('#lang span').textContent=x.lang;$('#lang').setAttribute('aria-label',x.lang);$('#inst span').textContent=x.inst;$('#ios').textContent=x.ios;for(const k of ['cal','hog','bottle','bunny','poop']){$(`#${k} h2`).textContent=x[k][0];$(`#${k} p`).textContent=x[k][1];$(`#${k} .play span`).textContent=x.play}}
 $('#lang').onclick=()=>{lang=lang==='ko'?'en':'ko';try{localStorage.setItem(KEY,JSON.stringify({lang}))}catch(e){}words()};
 const day=()=>$('#day').textContent=new Date().getDate();day();document.addEventListener('visibilitychange',day);words();
 
