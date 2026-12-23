@@ -1,6 +1,6 @@
 """파일 버전(주소의 ?v=, sw.js의 V)을 내용 해시로 갱신한다. 목록 화면이나 데굴데굴 고슴도치를 고친 뒤 실행한다.
 사용: python3 tools/build.py
-펜토미노 달력과 똥 피하기는 각 폴더의 tools/build.py를 실행한다."""
+나머지 게임은 각 폴더의 tools/build.py를 실행한다."""
 import hashlib, pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent
 strip = lambda s: re.sub(r'\?v=\w+', "?v=", re.sub(r'const V = "\w+"', "", s))

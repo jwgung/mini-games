@@ -1,6 +1,6 @@
 // 오프라인 실행: 게임 목록 화면을 저장한다. 게임은 각 폴더의 sw.js가 저장한다. V는 tools/build.py가 파일 내용의 해시로 바꾼다
-const V = "55e03602", PREFIX = "mini-games-home-", CACHE = PREFIX + V, Q = "?v=" + V;
-const FILES = ["img/rolling-hedgehogs.webp" + Q, "img/dodge-the-poop.webp" + Q, "manifest.webmanifest", "icons/icon-192.png",
+const V = "31501ff6", PREFIX = "mini-games-home-", CACHE = PREFIX + V, Q = "?v=" + V;
+const FILES = ["img/rolling-hedgehogs.webp" + Q, "img/color-bottles.webp" + Q, "img/dodge-the-poop.webp" + Q, "manifest.webmanifest", "icons/icon-192.png",
   "fonts/title-latin.woff2" + Q, "fonts/title-ko.woff2" + Q, "fonts/text-latin.woff2" + Q, "fonts/text-ko.woff2" + Q];
 
 self.addEventListener("install", e => e.waitUntil((async () => {

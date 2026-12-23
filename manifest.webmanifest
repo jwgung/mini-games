@@ -2,7 +2,7 @@
   "id": "/mini-games/",
   "name": "미니 게임",
   "short_name": "미니 게임",
-  "description": "펜토미노 달력, 데굴데굴 고슴도치, 똥 피하기",
+  "description": "펜토미노 달력, 데굴데굴 고슴도치, 색깔 물병 정리, 똥 피하기",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

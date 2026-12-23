@@ -1,0 +1,18 @@
+{
+  "id": "/mini-games/color-bottles/",
+  "name": "색깔 물병 정리",
+  "short_name": "색깔 물병 정리",
+  "description": "같은 색 물을 한 병에 모으는 퍼즐",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#cfc2f3",
+  "theme_color": "#cfc2f3",
+  "categories": ["games", "puzzle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

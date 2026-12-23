@@ -1,0 +1,6 @@
+// 앱 아이콘과 게임 목록의 그림(../img/color-bottles.webp)을 만든다. 사용: node tools/icons.js (npm @napi-rs/canvas 필요)
+const {createCanvas}=require(process.env.CANVAS||'@napi-rs/canvas'),fs=require('fs'),path=require('path'),{bottle}=require('../draw.js'),D=path.join(__dirname,'../icons');fs.mkdirSync(D,{recursive:true});
+for(const [n,w,r,k] of [['icon-512',512,.2,1],['icon-192',192,.2,1],['apple-touch-icon',180,0,.96],['maskable-512',512,0,.78]]){const c=createCanvas(w,w),g=c.getContext('2d');g.beginPath();g.roundRect(0,0,w,w,w*r);g.clip();g.fillStyle='#cfc2f3';g.fillRect(0,0,w,w);
+ g.translate(w/2,w/2);g.scale(w*k,w*k);bottle(g,-.27,.36,.235,{runs:[[4,1],[0,1],[3,1]]});bottle(g,.27,.36,.235,{runs:[[5,2],[1,1]]});bottle(g,0,.42,.27,{runs:[[2,4]],cork:1});fs.writeFileSync(`${D}/${n}.png`,c.toBuffer('image/png'))}
+{const c=createCanvas(640,560),g=c.getContext('2d');for(const [x,w] of [[132,92],[508,92],[320,112]]){g.fillStyle='#33215c2e';g.beginPath();g.ellipse(x,518,w,14,0,0,7);g.fill()}
+ bottle(g,132,516,148,{runs:[[0,1],[4,1],[1,1],[3,1]]});bottle(g,508,516,148,{runs:[[5,2],[6,1],[0,1]]});bottle(g,320,518,164,{runs:[[2,4]],cork:1});fs.mkdirSync(path.join(__dirname,'../../img'),{recursive:true});fs.writeFileSync(path.join(__dirname,'../../img/color-bottles.webp'),c.toBuffer('image/webp',88))}
