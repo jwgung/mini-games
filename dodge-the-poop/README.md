@@ -1,6 +1,6 @@
 # 똥 피하기 (Dodge the Poop)
 
-떨어지는 똥을 좌우로 움직여 피하는 아케이드 웹게임입니다. 2025년 버전([jwgung/dodge-the-poop](https://github.com/jwgung/dodge-the-poop))의 규칙과 이름을 유지하고 코드와 그림을 새로 만들었습니다.
+떨어지는 똥을 좌우로 움직여 피하는 아케이드 웹게임입니다. 2025년 버전의 규칙과 이름을 유지하고 코드와 그림을 새로 만들었습니다.
 
 - 플레이: https://jwgung.github.io/mini-games/dodge-the-poop/
 - 이동: 화면 아래 버튼, 화면의 왼쪽·오른쪽, 화살표 키
