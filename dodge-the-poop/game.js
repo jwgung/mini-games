@@ -13,6 +13,7 @@ const TX={
 };
 const icon=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const KEY='dodge-the-poop-1';let S={best:0,snd:1,lang:''};try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object')S={best:Math.max(0,Math.floor(+o.best)||0),snd:o.snd??1,lang:o.lang}}catch(e){}
+if(!TX[S.lang])try{S.lang=JSON.parse(localStorage.getItem('mini-games-1')).lang}catch(e){}   // 게임 목록에서 고른 언어
 if(!TX[S.lang])S.lang=/^ko/i.test(navigator.language||'ko')?'ko':'en';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},t=()=>TX[S.lang],calm=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
 
@@ -80,6 +81,9 @@ document.addEventListener('keyup',e=>release(e.key));
 addEventListener('blur',()=>pause());document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 $('go').onclick=next;$('pause').onclick=()=>mode==='pause'?resume():pause();$('reset').onclick=()=>{ready();start()};
 $('snd').onclick=()=>{S.snd=S.snd?0:1;save();words();if(S.snd)sound.catch()};$('lang').onclick=()=>{S.lang=S.lang==='ko'?'en':'ko';save();words()};
+
+// 마우스나 손가락으로 누른 버튼에는 포커스를 남기지 않는다. 스페이스바가 그 버튼을 다시 누르는 것을 막는다
+addEventListener('click',e=>{if(e.detail&&document.activeElement&&document.activeElement.closest('button'))document.activeElement.blur()});
 
 // 그림 설명: 게임과 같은 그리기 코드를 쓴다
 const arrow=(q,x,y,s,d)=>{q.save();q.translate(x,y);q.scale(d*s,s);q.beginPath();q.moveTo(.5,0);q.lineTo(0,-.45);q.lineTo(0,-.18);q.lineTo(-.5,-.18);q.lineTo(-.5,.18);q.lineTo(0,.18);q.lineTo(0,.45);q.closePath();q.fillStyle='#ffd23f';q.fill();q.lineWidth=.1;q.lineJoin='round';q.strokeStyle='#7a4a00';q.stroke();q.restore()};

@@ -1,10 +1,11 @@
 // 모의 플레이 검사. 사용: node tools/test-play.js [그림을 저장할 폴더] (npm jsdom, @napi-rs/canvas 필요. NODE_PATH로 위치 지정)
 const fs=require('fs'),path=require('path'),{JSDOM}=require('jsdom'),{createCanvas,loadImage,GlobalFonts}=require('@napi-rs/canvas'),D=path.join(__dirname,'..')+'/',OUT=process.argv[2];
 let art;const E=require(D+'engine.js');
-function boot({w=390,h=420,store,lang='ko-KR',dpr=2,ua}={}){
+function boot({hub,w=390,h=420,store,lang='ko-KR',dpr=2,ua}={}){
   const html=fs.readFileSync(D+'index.html','utf8').replace(/<script src[^]*?<\/script>/g,'').replace(/<link[^>]*>/g,''),dom=new JSDOM(html,{url:'https://example.test/mini-games/dodge-the-poop/',runScripts:'outside-only'}),W=dom.window,errs=[];
   let now=1000,raf=[],timers=[];W.requestAnimationFrame=f=>raf.push(f);W.performance.now=()=>now;W.setTimeout=(f,ms)=>timers.push([now+ms,f]);Object.defineProperty(W.navigator,'language',{value:lang});
   if(store!==undefined)W.localStorage.setItem('dodge-the-poop-1',store);
+  if(hub)W.localStorage.setItem('mini-games-1',JSON.stringify({lang:hub}));
   W.HTMLCanvasElement.prototype.getContext=function(){if(!this._c||this._c.width!==this.width||this._c.height!==this.height){this._c=createCanvas(this.width,this.height);this._p=null}const me=this;return this._g??=new Proxy({},{get:(_,k)=>{me.getContext();const c=me._c.getContext('2d'),v=c[k];return typeof v==='function'?v.bind(c):v},set:(_,k,v)=>{me.getContext();me._c.getContext('2d')[k]=v;return true}})};
   Object.defineProperty(W.HTMLCanvasElement.prototype,'clientWidth',{get(){return this.id==='cv'?w:112}});Object.defineProperty(W.HTMLCanvasElement.prototype,'clientHeight',{get(){return this.id==='cv'?h:78}});
   W.HTMLCanvasElement.prototype.getBoundingClientRect=()=>({left:0,top:0,width:w,height:h});W.devicePixelRatio=dpr;W.ResizeObserver=class{constructor(f){W._ro=f}observe(){}};
@@ -20,8 +21,8 @@ const poop=(x,y,o={})=>({x,y,s:1,v:4,kind:'normal',spin:0,...o});
  let r=boot();r.run(100);ok('ready',r.T.mode==='ready'&&!r.$('win').hidden&&r.$('wt').textContent==='준비'&&r.$('pause').disabled);r.shot('ready');for(const i of [0,1,2])r.pic('h'+i,'h'+i);
  // 시작과 이동
  r.$('go').click();ok('start',r.T.mode==='play'&&r.$('win').hidden);r.calm();r.key('keydown','ArrowRight');r.run(400);ok('right',r.T.G.x>6);ok('button lit',r.$('right').classList.contains('on'));r.key('keydown','ArrowLeft');r.run(700);ok('last key wins',r.T.G.x<6&&r.T.G.v<0);r.key('keyup','ArrowLeft');r.run(300);ok('back to held key',r.T.G.v>0);r.key('keyup','ArrowRight');r.run(400);ok('stop',r.T.G.v===0);
- r.run(3000);r.key('keydown','ArrowRight');r.run(3000);ok('right wall',Math.abs(r.T.G.x-9.45)<1e-6);r.key('keyup','ArrowRight');
- r.ptr('pointerdown',1,20);r.run(200);ok('touch left half',r.T.G.v<0);r.ptr('pointermove',1,380);r.run(300);ok('slide to right half',r.T.G.v>0||r.T.G.x>9.4);r.ptr('pointerup',1,380);r.run(300);ok('touch up',r.T.G.v===0);
+ r.run(3000);r.key('keydown','ArrowRight');r.run(3000);ok('right wall',Math.abs(r.T.G.x-9.32)<1e-6);r.key('keyup','ArrowRight');
+ r.ptr('pointerdown',1,20);r.run(200);ok('touch left half',r.T.G.v<0);r.ptr('pointermove',1,380);r.run(300);ok('slide to right half',r.T.G.v>0||r.T.G.x>9.3);r.ptr('pointerup',1,380);r.run(300);ok('touch up',r.T.G.v===0);
  r.ptr('pointerdown',2,0,r.$('left'));r.run(300);ok('left button',r.T.G.v<0);r.ptr('pointercancel',2,0,r.$('left'));r.run(300);ok('cancel',r.T.G.v===0);
  // 화면 주사율과 관계없이 같은 거리를 움직인다
  const far=dt=>{const q=boot();q.$('go').click();q.calm();q.key('keydown','ArrowRight');q.run(400,dt);return q.T.G.x};ok('30/60/120/144Hz',Math.max(...[1000/30,1000/60,1000/120,1000/144].map(far))-Math.min(...[1000/30,1000/60,1000/120,1000/144].map(far))<.35);
@@ -35,6 +36,7 @@ const poop=(x,y,o={})=>({x,y,s:1,v:4,kind:'normal',spin:0,...o});
  r.T.G.score=7;r.T.G.poops=[poop(5,3),poop(2,6)];r.run(500);ok('over',r.T.mode==='over'&&r.S().best===7&&r.$('best').textContent==='최고 7');r.key('keydown',' ');ok('no instant restart',r.T.mode==='over');r.run(900);ok('panel',!r.$('win').hidden&&r.$('wt').textContent==='최고 기록 갱신');r.shot('over');r.key('keydown',' ');ok('again',r.T.mode==='play'&&r.T.G.score===0);r.calm();r.T.G.score=3;r.T.G.poops=[poop(5,3)];r.run(1500);ok('not a record',r.S().best===7&&r.$('wt').textContent==='게임 종료'&&/3개.*7개/.test(r.$('wr').textContent));
  r.$('lang').click();ok('english',r.$('title').textContent==='Dodge the Poop'&&r.$('wt').textContent==='Game over'&&r.S().lang==='en'&&r.W.document.documentElement.lang==='en');r.$('snd').click();ok('sound off',r.S().snd===0);r.$('reset').click();ok('restart',r.T.mode==='play'&&r.T.G.score===0);ok('no errors',!r.errs.length);
  for(const s of ['{','null','{"best":"x"}','{"best":-4,"lang":"xx"}','[]']){const q=boot({store:s});q.run(50);ok('bad save '+s,q.$('best').textContent==='최고 0'&&!q.errs.length)}ok('browser language',boot({lang:'en-US'}).$('title').textContent==='Dodge the Poop');ok('hub link',new URL(r.$('list').getAttribute('href'),r.W.location).pathname==='/mini-games/');
+ {const q=boot(),b=q.$('snd');b.focus();b.dispatchEvent(new q.W.MouseEvent('click',{bubbles:true,detail:1}));ok('no focus after click',q.W.document.activeElement!==b);const h=boot({hub:'en'});ok('language from hub',h.$('title').textContent==='Dodge the Poop')}
  // 키보드로 누르는 이동 버튼
  r=boot();r.key('keydown',' ',{on:r.$('left')});ok('focus+space starts',r.T.mode==='play');r.calm();r.run(200);ok('focus+space moves',r.T.G.v<0);r.key('keyup',' ',{on:r.$('left')});r.run(300);ok('stops',r.T.G.v===0);
  // 크기가 바뀌어도 비율 유지

@@ -1,5 +1,5 @@
 // 규칙과 물리. 화면과 관계없이 계산한다. 가로 W칸, 세로 h칸이고 y는 바닥에서 잰 높이다(단위: 칸, 초)
-const W=10, KID={half:.55,top:1.72,max:8.75,acc:40,turn:90,stop:45}, STEP=1/120;
+const W=10, KID={half:.68,top:1.72,max:8.75,acc:40,turn:90,stop:45}, STEP=1/120;
 const LEVEL_UP=25;                             // 이만큼 피할 때마다 단계가 오른다
 const SIZE={small:{s:.72,v:1.3,from:2},normal:{s:1,v:1,from:1},big:{s:1.65,v:.8,from:3}};
 // 닿았는지는 그림 윤곽 안쪽의 원으로 판단한다: [가로, 세로, 반지름]
@@ -13,7 +13,7 @@ const hits=(g,p)=>touch(p.x,p.y,POOP_AT,p.s,g.x,0,KID_AT), blocks=(g,p)=>touch(p
 
 // 지금 자리에서 끝까지 피할 길이 있는지 확인한다. 실제보다 느리게(초당 5칸) 움직인다고 보고 계산한다
 function canSurvive(g,list){
-  const N=37,at=i=>.5+i*.25,dt=.1;let ok=new Uint8Array(N),end=0;ok[Math.max(0,Math.min(N-1,Math.round((g.x-.5)*4)))]=1;
+  const N=35,at=i=>.75+i*.25,dt=.1;let ok=new Uint8Array(N),end=0;ok[Math.max(0,Math.min(N-1,Math.round((g.x-.75)*4)))]=1;
   const D=list.map(p=>{const v=p.v,a=(p.y-KID.top-.4*p.s)/v,b=(p.y-.3*p.s)/v;end=Math.max(end,b);return [a-.05,b+.05,p.x,.41*p.s+.5]});
   for(let t=dt;t<=end+dt;t+=dt){const no=new Uint8Array(N);let any=0;
     for(let i=0;i<N;i++){if(!(ok[i]||ok[i-1]||ok[i-2]||ok[i+1]||ok[i+2]))continue;if(D.some(([a,b,x,r])=>t>=a&&t<=b&&Math.abs(at(i)-x)<r))continue;no[i]=1;any=1}
