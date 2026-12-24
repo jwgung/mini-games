@@ -49,6 +49,15 @@ a.tap(0);a.tap(4);a.run(900);a.tap(1);a.tap(4);ok('color tip',a.text('tip')===(P
   a=open({'color-bottles-1':JSON.stringify({i:P.id,m:{[P.id]:st}})});ok('stuck tip',/부을 수 있는 병이 없습니다/.test(a.text('tip'))&&a.$('undo').classList.contains('now'));a.shot('stuck');
   a=open({'color-bottles-1':JSON.stringify({i:P.id,m:{[P.id]:dead}})});a.$('hint').onclick();ok('dead tip',/풀 수 없습니다/.test(a.text('tip')));}
 a=open({'color-bottles-1':JSON.stringify({i:PUZZLES[20].id})});a.$('hint').onclick();ok('hint tip',a.text('tip')==='노란 화살표를 따라 누르세요.');a.run(60);a.shot('p21-hint');
+// 힌트는 한 판에 세 번. 되돌리기, 처음부터, 다시 열기, 다른 문제로는 늘어나지 않고 풀면 다시 세 번이다
+{const K='color-bottles-1',Q=PUZZLES[20],n=()=>a.text('hint').trim();a=open({[K]:JSON.stringify({i:Q.id})});ok('hint 3',n()==='힌트 3'&&!a.$('hint').disabled);
+ const sol=E.solve([...Q.b]);let s=[...Q.b];for(let k=0;k<3;k++){a.$('hint').onclick();ok('hint used '+k,n()==='힌트 '+(2-k));a.$('hint').onclick();ok('same hint is free '+k,n()==='힌트 '+(2-k)&&a.text('tip')==='노란 화살표를 따라 누르세요.');if(k<2){const [i,j]=E.solve(s)[0];a.tap(i);a.tap(j);s=E.pour(s,i,j);a.run(2500)}}
+ ok('hint off',a.$('hint').disabled&&/0회 남음/.test(a.$('hint').getAttribute('aria-label')));const last=JSON.stringify(a.st().h[Q.id]);
+ {const [i,j]=E.solve(s)[0];a.tap(i);a.tap(j);s=E.pour(s,i,j);a.run(2500);a.$('hint').onclick();ok('no fourth hint',JSON.stringify(a.st().h[Q.id])===last&&a.text('tip')!=='노란 화살표를 따라 누르세요.')}
+ a.$('undo').onclick();ok('undo keeps count',n()==='힌트 0');a.$('reset').onclick();ok('reset keeps count',n()==='힌트 0'&&a.$('hint').disabled);a.$('next').onclick();ok('next puzzle has 3',n()==='힌트 3');a.$('prev').onclick();ok('back keeps count',n()==='힌트 0');
+ a=open(a.store());ok('reload keeps count',n()==='힌트 0');a.$('lang').onclick();ok('english',n()==='Hint 0');a.$('lang').onclick();
+ for(const [i,j] of sol){a.tap(i);a.tap(j);a.run(2500)}ok('won with no hints left',!a.$('win').hidden&&!a.st().h[Q.id]);a.$('again').onclick();ok('new round has 3',n()==='힌트 3'&&!a.$('hint').disabled);
+ a=open();a.$('hint').onclick();ok('guide is free',n()==='힌트 3')}
 {let n=0,t=[...PUZZLES[29].b];a=open({'color-bottles-1':JSON.stringify({i:PUZZLES[29].id})});const T=Date.now();for(let k=0;k<4;k++)a.$('hint').onclick();ok('hint fast '+(Date.now()-T)+'ms',Date.now()-T<1500)}
 // 언어, 움직임 줄이기, 문제 목록, 키보드용 버튼, 잘못된 저장 기록
 a=open({},{nav:'en-US'});ok('en',a.text('title')==='Color Bottles'&&a.d.documentElement.lang==='en');a.$('lang').onclick();ok('ko switch',a.text('title')==='색깔 물병 정리');

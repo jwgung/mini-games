@@ -78,7 +78,7 @@ header .b{font-size:15px;padding:6px 10px;text-decoration:none}
 <div id="win" hidden><p class="do" data-t="win">퍼즐 완료</p><p id="res"></p><div><button type="button" class="b" id="again"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span data-t="again"></span></button><button type="button" class="b" id="go"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span data-t="go"></span></button></div></div>
 </div>
 <div id="cam" role="group"></div>
-<div id="bar"><button type="button" class="b" id="undo"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span data-t="undo"></span></button><button type="button" class="b" id="reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg><span data-t="reset"></span></button><button type="button" class="b" id="hint"><svg class="i" aria-hidden="true"><use href="#i-hint"/></svg><span data-t="hint"></span></button><button type="button" class="b" id="more"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span data-t="more"></span></button></div>
+<div id="bar"><button type="button" class="b" id="undo"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg><span data-t="undo"></span></button><button type="button" class="b" id="reset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg><span data-t="reset"></span></button><button type="button" class="b" id="hint"><svg class="i" aria-hidden="true"><use href="#i-hint"/></svg><span></span></button><button type="button" class="b" id="more"><svg class="i" aria-hidden="true"><use href="#i-more"/></svg><span data-t="more"></span></button></div>
 <p id="rec"></p>
 <div id="how"></div>
 <div id="app"><button type="button" class="b" id="inst" hidden><svg class="i" aria-hidden="true"><use href="#i-inst"/></svg><span data-t="inst"></span></button><p id="ios" data-t="ios" role="status" hidden></p></div>
@@ -94,7 +94,7 @@ const BLOCK=53;
 /* ---------- 문구 (한국어·영어) ---------- */
 const COARSE=matchMedia("(pointer:coarse)").matches;
 const TX={
-ko:{title:"펜토미노 달력",hub:"게임 목록",h1:"펜토미노 달력",win:"퍼즐 완료",undo:"되돌리기",hint:"힌트",reset:"처음부터",cam:"난이도",prev:"이전 날짜",nxt:"다음 날짜",ok:"완료",
+ko:{title:"펜토미노 달력",hub:"게임 목록",h1:"펜토미노 달력",win:"퍼즐 완료",undo:"되돌리기",hint:"힌트",hints:n=>`힌트, ${n}회 남음`,reset:"처음부터",cam:"난이도",prev:"이전 날짜",nxt:"다음 날짜",ok:"완료",
  lv:["쉬움","보통","어려움"],pre:n=>n?n+"개 배치":"배치 없음",on:"소리 켜짐",off:"소리 꺼짐",inst:"앱 설치",ios:"Safari의 공유 버튼을 누르고 \"홈 화면에 추가\"를 선택하세요.",again:"다시 풀기",more:"다른 날짜",go:"다른 날짜 풀기",home:"오늘 문제",late:"오늘의 문제 풀기",other:"English",
  play:"게임",goal:"목표 날짜",time:"경과 시간",board:"9열 6행 달력 보드",tray:"조각 보관함",
  mon:m=>m+1+"월",day:d=>d+"일",wd:w=>"일월화수목금토"[w]+"요일",bm:m=>m+1+"월",bw:w=>"일월화수목금토"[w],blank:"빈칸",
@@ -109,7 +109,7 @@ ko:{title:"펜토미노 달력",hub:"게임 목록",h1:"펜토미노 달력",win
  dead:n=>`완성할 수 없는 배치입니다. 힌트를 다시 누르면 빨간 테두리 조각 ${n}개를 뺍니다.`,
  hinted:(p,n)=>`${p} 조각을 놓았습니다. 남은 조각 ${n}개.`,none:()=>"보드에 놓은 조각이 없습니다.",cleared:()=>"조각을 모두 뺐습니다. 되돌리기로 취소할 수 있습니다.",newday:()=>"날짜가 바뀌어 오늘의 문제를 불러왔습니다.",
  how:[["목표","노란색 세 칸만 남기고 모두 덮기"],["놓기","조각을 끌어서 보드에 놓기"],["회전",COARSE?"조각 누르기":"조각 클릭"],["뒤집기",COARSE?"조각을 옆이나 위아래로 스와이프":"조각을 누른 채 짧고 빠르게 밀기"],COARSE?["빼기","조각을 보드 밖으로 끌기"]:["빼기·넣기","조각 오른쪽 클릭"]],note:"점이 있는 조각은 고정입니다. 매일 새 문제가 나오고, 다른 날짜의 문제도 풀 수 있습니다."},
-en:{title:"Pentomino Calendar",hub:"All games",h1:"Pentomino Calendar",win:"Puzzle complete",undo:"Undo",hint:"Hint",reset:"Restart",cam:"Difficulty",prev:"Previous date",nxt:"Next date",ok:"Completed",
+en:{title:"Pentomino Calendar",hub:"All games",h1:"Pentomino Calendar",win:"Puzzle complete",undo:"Undo",hint:"Hint",hints:n=>`Hint, ${n} left`,reset:"Restart",cam:"Difficulty",prev:"Previous date",nxt:"Next date",ok:"Completed",
  lv:["Easy","Normal","Hard"],pre:n=>n+" placed",on:"Sound on",off:"Sound off",inst:"Install app",ios:"In Safari, tap the Share button, then choose \"Add to Home Screen\".",again:"Play again",more:"New date",go:"Another date",home:"Today",late:"Play today's puzzle",other:"한국어",
  play:"Game",goal:"Target date",time:"Elapsed time",board:"Calendar board, 9 columns by 6 rows",tray:"Piece tray",
  mon:m=>EM[m],day:d=>""+d,wd:w=>EW[w],bm:m=>EM[m].toUpperCase(),bw:w=>EW[w].slice(0,3).toUpperCase(),blank:"blank cell",
@@ -172,7 +172,7 @@ const label=i=>{const c=CELLS[i],t=T();return c==="_"?t.blank:c[0]==="m"?t.mon(c
 let back=null; // 다른 날짜로 넘어오기 전 문제. 첫 조각을 움직이기 전에는 되돌리기로 돌아간다
 function load(date,lv,fresh,x){
   const old=store.games[key(date,lv,x)];back=null;
-  if(old&&!fresh&&Array.isArray(old.p)&&old.p.length===10)G=old;
+  if(old&&!fresh&&Array.isArray(old.p)&&old.p.length===10){G=old;G.hints||=0}
   else{
     const r=rng([...date].reduce((a,c)=>Math.imul(a,31)+c.charCodeAt()|0,lv+(x?107:7))),n=LV[lv];
     G={date,lv,p:PCS.map(()=>({o:Math.floor(r()*8),x:null,y:null})),t:0,hints:0,win:false,undo:[],...(x?{x:1}:{})};
@@ -232,7 +232,7 @@ function draw(instant){
     const b=$("tray").children[k];b.setAttribute("aria-label",T().pc(PCS[k][0],q.lock?2:q.x!=null?1:0));b.setAttribute("aria-pressed",k===sel)});
   if(!drag?.on)ghost.style.display="none";
   [...$("goal").children].forEach((e,i)=>e.classList.toggle("hid",m[g[i]]!=null));
-  $("undo").disabled=!G.undo.length&&!back||G.win;$("home").hidden=!G.x;$("ok").hidden=!store[G.x?"more":"done"][G.date];$("go").classList.toggle("main",!G.late);$("again").classList.toggle("main",!!G.late);$("hint").disabled=G.win;
+  $("undo").disabled=!G.undo.length&&!back||G.win;$("home").hidden=!G.x;$("ok").hidden=!store[G.x?"more":"done"][G.date];$("go").classList.toggle("main",!G.late);$("again").classList.toggle("main",!!G.late);$("hint").disabled=G.win||!hintsLeft();$("hint").lastChild.textContent=T().hint+" "+hintsLeft();$("hint").setAttribute("aria-label",T().hints(hintsLeft()));
   $("win").hidden=!G.win;$("tray").style.visibility=G.win?"hidden":"";
   $("again").lastChild.textContent=G.late?T().late:T().again;
   if(G.win)$("res").textContent=T().res(T().lv[G.lv],fmt(G.t),G.hints);
@@ -319,8 +319,10 @@ function toggle(k){const q=G.p[k];if(q.lock)return say("locked");sel=k;
   push();[q.x,q.y]=s;beep("put");say("");after()}
 function undo(){if(G.win||drag)return;if(!G.undo.length){if(back)load(...back);return}G.p=G.undo.pop();say("undone");after()}
 addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.code==="KeyZ"){e.preventDefault();undo()}});
+// 힌트는 한 판에 HINTS번. 조각을 놓거나 뺄 때만 센다. 되돌리기나 처음부터로 늘어나지 않는다
+const HINTS=3,hintsLeft=()=>Math.max(0,HINTS-G.hints);
 function hint(){
-  if(G.win||drag)return;const g=goalOf(G.date);
+  if(G.win||drag||!hintsLeft())return;const g=goalOf(G.date);
   if(bad.length){push();const n=bad.length;bad.forEach(k=>{G.p[k].x=G.p[k].y=null});say("moved",n);G.hints++;return after()}
   const hit=q=>at(...q).some(c=>g.includes(c)),f=placed().filter(q=>!hit(q)),over=placed().filter(hit).map(q=>q[0]);
   let s=solve(g,f);const out=[...over];

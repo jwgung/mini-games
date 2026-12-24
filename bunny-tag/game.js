@@ -3,21 +3,21 @@
 const $=id=>document.getElementById(id);
 const START=SIZES.map((_,l)=>SIZES.slice(0,l).reduce((a,b)=>a+b,0)), levelOf=i=>START.filter(a=>a<=i).length-1;
 const TX={
- ko:{title:'토끼 술래잡기',lang:'English',undo:'되돌리기',reset:'처음부터',hint:'힌트',list:'문제 목록',prev:'이전 문제',next:'다음 문제',again:'다시 풀기',close:'닫기',hub:'게임 목록',inst:'앱 설치',ios:'Safari의 공유 버튼을 누르고 "홈 화면에 추가"를 선택하세요.',on:'소리 켜짐',off:'소리 꺼짐',
+ ko:{title:'토끼 술래잡기',lang:'English',undo:'되돌리기',reset:'처음부터',hint:'힌트',list:'문제 목록',prev:'이전 문제',next:'다음 문제',again:'다시 풀기',left:n=>`힌트, ${n}회 남음`,close:'닫기',hub:'게임 목록',inst:'앱 설치',ios:'Safari의 공유 버튼을 누르고 "홈 화면에 추가"를 선택하세요.',on:'소리 켜짐',off:'소리 꺼짐',
   name:(l,n)=>`${l}단계 ${n}번`,level:l=>`${l}단계`,solved:'푼 문제',
   first:'엄마 토끼를 밀어서 움직이세요.',play:'아기 토끼를 막다른 길로 모세요.',path:'화살표로 가면 토끼가 같은 색 점선으로 도망갑니다.',corner:'도망갈 곳이 없는 토끼는 잡을 수 있습니다.',got:n=>`${n}마리 남았습니다.`,wall:'벽이라 갈 수 없습니다.',hinted:'노란 화살표 방향으로 가세요.',dead:'지금 상태에서는 풀 수 없습니다. 되돌리기를 누르세요.',lost:'힌트를 찾지 못했습니다. 되돌리기를 누르고 다시 시도하세요.',
   win:'모두 잡음',done:n=>`푼 문제 ${n} / ${PUZZLES.length}`,board:'토끼굴. 방향키로 엄마 토끼를 움직입니다.',
   how:[['목표','도망가는 아기 토끼를 모두 잡습니다.'],['도망','두 칸 안으로 다가가면, 갈 수 있는 가장 먼 곳으로 도망갑니다.'],['잡기','막다른 길로 몰면 잡을 수 있습니다. 토끼는 달리 갈 곳이 없을 때만 막다른 길로 갑니다.']]},
- en:{title:'Bunny Tag',lang:'한국어',undo:'Undo',reset:'Restart',hint:'Hint',list:'Puzzles',prev:'Previous puzzle',next:'Next puzzle',again:'Play again',close:'Close',hub:'All games',inst:'Install app',ios:'In Safari, tap the Share button, then choose "Add to Home Screen".',on:'Sound on',off:'Sound off',
+ en:{title:'Bunny Tag',lang:'한국어',undo:'Undo',reset:'Restart',hint:'Hint',list:'Puzzles',prev:'Previous puzzle',next:'Next puzzle',again:'Play again',left:n=>`Hint, ${n} left`,close:'Close',hub:'All games',inst:'Install app',ios:'In Safari, tap the Share button, then choose "Add to Home Screen".',on:'Sound on',off:'Sound off',
   name:(l,n)=>`Level ${l}, puzzle ${n}`,level:l=>`Level ${l}`,solved:'Solved',
   first:'Swipe to move the mother rabbit.',play:'Drive the bunnies into a dead end.',path:'Go along an arrow and the bunny runs along the dots of the same color.',corner:'A bunny with nowhere to run can be caught.',got:n=>`${n} left.`,wall:'There is a wall in the way.',hinted:'Go in the direction of the yellow arrow.',dead:'This can’t be solved from here. Tap Undo.',lost:'No hint found. Tap Undo and try again.',
   win:'All caught',done:n=>`Solved ${n} / ${PUZZLES.length}`,board:'The burrow. Move the mother rabbit with the arrow keys.',
   how:[['Goal','Catch every runaway bunny.'],['Running','A bunny runs when you come within two spaces. It goes as far away as it can.'],['Catching','Drive it into a dead end to catch it. It only enters one when it has nowhere better to go.']]}
 };
 const icon=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-// 저장: i 현재 문제, m 움직인 기록(U·R·D·L), s 푼 문제. 문제 내용(id)으로 저장해 번호가 바뀌어도 유지된다
-const KEY='bunny-tag-1';let S={i:0,m:{},s:{},snd:1,lang:''};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object')S={i:Math.max(0,PUZZLES.findIndex(p=>p.id===o.i)),m:o.m||{},s:o.s||{},snd:o.snd??1,lang:o.lang}}catch(e){}
+// 저장: i 현재 문제, m 움직인 기록(U·R·D·L), s 푼 문제, h 받은 힌트. 문제 내용(id)으로 저장해 번호가 바뀌어도 유지된다
+const KEY='bunny-tag-1';let S={i:0,m:{},s:{},h:{},snd:1,lang:''};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object')S={i:Math.max(0,PUZZLES.findIndex(p=>p.id===o.i)),m:o.m||{},s:o.s||{},h:o.h||{},snd:o.snd??1,lang:o.lang}}catch(e){}
 if(!TX[S.lang])try{S.lang=JSON.parse(localStorage.getItem('mini-games-1')).lang}catch(e){}   // 게임 목록에서 고른 언어
 if(!TX[S.lang])S.lang=/^ko/i.test(navigator.language||'ko')?'ko':'en';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...S,i:PUZZLES[S.i].id}))}catch(e){}};
@@ -67,9 +67,13 @@ const stuck=i=>{const r=flee(P,s.m,s.b[i],s.b.filter((c,j)=>j!==i&&c>=0));return
 setInterval(()=>{if(calm()||document.hidden||anim||winAt||$('list').open)return;idle=performance.now();paint()},3400);   // 눈 깜박임
 
 function say(k,...v){tipKey=k;const x=t()[k];$('tip').textContent=typeof x==='function'?x(...v):x}
-function info(){$('count').hidden=!S.s[id()];$('undo').disabled=!past.length||!!winAt;$('reset').disabled=!past.length||!!winAt;$('hint').disabled=!!winAt;$('undo').classList.toggle('now',tipKey==='dead')}
+function info(){$('count').hidden=!S.s[id()];$('undo').disabled=!past.length||!!winAt;$('reset').disabled=!past.length||!!winAt;$('hint').disabled=!!winAt||!left();$('hint').lastChild.textContent=t().hint+' '+left();$('hint').setAttribute('aria-label',t().left(left()));$('undo').classList.toggle('now',tipKey==='dead')}
+// 힌트 횟수: 한 판에 HINTS번. 힌트를 받은 상태와 답을 문제별로 저장해, 되돌리기나 처음부터로 늘어나지 않고 같은 상태에서는 다시 보여 준다. 풀면 지운다
+const HINTS=3,here=()=>s.m+':'+s.b,told=()=>S.h[id()]||{},left=()=>Math.max(0,HINTS-Object.keys(told()).length);
+function aid(){                                 // 횟수를 쓰지 않는 힌트: 첫 문제의 안내와 이미 받은 힌트
+  hint=won(s)?-1:told()[here()]??-1;if(hint<0&&S.i===0&&!S.s[id()]&&!won(s)){const r=solve(P,s);if(r&&r.length)hint=r[0]}}
 function look(){                                // 네 방향의 결과를 미리 계산한다
-  next=[0,1,2,3].map(q=>step(P,s,q));if(S.i===0&&!S.s[id()]&&!won(s)){const r=solve(P,s);hint=r&&r.length?r[0]:-1}}
+  next=[0,1,2,3].map(q=>step(P,s,q));aid()}
 function guide(){if(won(s))return;if(s.b.some((c,i)=>c>=0&&stuck(i)))say('corner');else if(S.i<3&&next.some(n=>n&&n.runs.some(r=>r&&r.length)))say('path');else say(S.i===0&&!past.length?'first':'play')}
 function load(i,replay){
   S.i=i;const Z=PUZZLES[i];P=parse(Z.rows);P.last=[];s=P.start;past=[];log='';anim=null;queue=[];hint=-1;bump=null;winAt=0;caught=[];face='idle';$('win').hidden=true;$('bar').hidden=false;
@@ -83,11 +87,11 @@ function go(q){                                 // 한 칸 움직이기
   const now=performance.now(),run=Math.max(0,...u.runs.map(r=>r?r.length:0)),ms=calm()?0:Math.max(HOP,run?HOP*.55+run*RUN:0,u.got>=0?HOP+120:0);
   past.push(s);anim={from:s.m,to:u.m,dir:ORDER[q],was:s.b,runs:u.runs,t0:now,ms};s=u;log+=ORDER[q];hint=-1;if(run)queue=[];keep();sound.hop();if(run)sound.run(run);
   if(u.got>=0){P.last[u.got]=u.m;caught[u.got]=now+(calm()?0:HOP*.8);sound.got(calm()?0:HOP/1000)}
-  look();if(won(s)){winAt=now+ms+(calm()?0:360);queue=[];S.s[id()]=1;delete S.m[id()];sound.win((ms+300)/1000)}else{guide();if(u.got>=0)say('got',s.b.filter(c=>c>=0).length)}
+  look();if(won(s)){winAt=now+ms+(calm()?0:360);queue=[];S.s[id()]=1;delete S.m[id()];delete S.h[id()];sound.win((ms+300)/1000)}else{guide();if(u.got>=0)say('got',s.b.filter(c=>c>=0).length)}
   info();save()}
 function undo(){if(!past.length||winAt)return;s=past.pop();log=log.slice(0,-1);anim=null;queue=[];hint=-1;bump=null;s.b.forEach((c,i)=>{if(c>=0)delete caught[i]});keep();sound.hop();look();guide();info();save();paint()}
 function showWin(){const x=t();$('wt').textContent=x.win;$('go').hidden=S.i===PUZZLES.length-1;$('bar').hidden=true;$('win').hidden=false;tipKey='win';$('tip').textContent=x.done(solved());($('go').hidden?$('again'):$('go')).focus({preventScroll:true})}
-function help(){if(winAt)return;queue=[];const r=solve(P,s);if(r&&r.length){hint=r[0];say('hinted')}else{hint=-1;say(r===null?'dead':'lost')}info();paint()}
+function help(){if(winAt)return;aid();if(hint<0&&!left())return;queue=[];const r=hint<0?solve(P,s):[hint];if(r&&r.length){if(hint<0){hint=r[0];S.h[id()]={...told(),[here()]:hint};save()}say('hinted')}else say(r===null?'dead':'lost');info();paint()}
 
 // 입력: 밀기(누른 채 계속 끌면 이어서 움직인다), 엄마 옆 칸 누르기, 방향키
 const local=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};let drag=null;

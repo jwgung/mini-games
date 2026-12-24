@@ -3,13 +3,13 @@
 const $=id=>document.getElementById(id);
 const START=SIZES.map((_,l)=>SIZES.slice(0,l).reduce((a,b)=>a+b,0)), levelOf=i=>START.filter(a=>a<=i).length-1;
 const TX={
- ko:{title:'데굴데굴 고슴도치',lang:'English',undo:'되돌리기',reset:'처음부터',hint:'힌트',list:'문제 목록',prev:'이전 문제',next:'다음 문제',again:'다시 풀기',close:'닫기',hub:'게임 목록',inst:'앱 설치',ios:'Safari의 공유 버튼을 누르고 "홈 화면에 추가"를 선택하세요.',on:'소리 켜짐',off:'소리 꺼짐',view:'시점',views:['탑뷰','쿼터뷰'],
+ ko:{title:'데굴데굴 고슴도치',lang:'English',undo:'되돌리기',reset:'처음부터',hint:'힌트',list:'문제 목록',prev:'이전 문제',next:'다음 문제',again:'다시 풀기',left:n=>`힌트, ${n}회 남음`,close:'닫기',hub:'게임 목록',inst:'앱 설치',ios:'Safari의 공유 버튼을 누르고 "홈 화면에 추가"를 선택하세요.',on:'소리 켜짐',off:'소리 꺼짐',view:'시점',views:['탑뷰','쿼터뷰'],
   name:(l,n)=>`${l}단계 ${n}번`,level:l=>`${l}단계`,solved:'푼 문제',
   tip:['밀어서 굴리세요. 낮은 울타리를 다리 사이에 끼우면 넘어갑니다.','오소리가 있는 칸에는 놓을 수 없습니다.','오소리를 다리 사이에 두고 지나갈 수 있습니다.'],
   play:'밀거나 화살표를 눌러 굴리세요.',badger:'오소리가 있는 칸이라 굴릴 수 없습니다.',wall:'높은 울타리에 막혀 굴릴 수 없습니다.',gate:'다리 사이에 낮은 울타리를 끼워야 넘어갈 수 있습니다.',hinted:'노란 화살표 방향으로 굴리세요.',
   win:'탈출 성공',done:n=>`푼 문제 ${n} / ${PUZZLES.length}`,
   board:'게임 보드. 방향키로 고슴도치를 굴립니다.',how:[['목표','낮은 울타리를 다리 사이에 끼우고 넘어 엄마에게 갑니다.'],['굴리기','민 방향으로 한 번 넘어갑니다. 어두운 고슴도치가 아래층입니다.'],['오소리','칸이 겹치면 안 됩니다. 다리 사이는 됩니다.']]},
- en:{title:'Rolling Hedgehogs',lang:'한국어',undo:'Undo',reset:'Restart',hint:'Hint',list:'Puzzles',prev:'Previous puzzle',next:'Next puzzle',again:'Play again',close:'Close',hub:'All games',inst:'Install app',ios:'In Safari, tap the Share button, then choose "Add to Home Screen".',on:'Sound on',off:'Sound off',view:'View',views:['Top','Angled'],
+ en:{title:'Rolling Hedgehogs',lang:'한국어',undo:'Undo',reset:'Restart',hint:'Hint',list:'Puzzles',prev:'Previous puzzle',next:'Next puzzle',again:'Play again',left:n=>`Hint, ${n} left`,close:'Close',hub:'All games',inst:'Install app',ios:'In Safari, tap the Share button, then choose "Add to Home Screen".',on:'Sound on',off:'Sound off',view:'View',views:['Top','Angled'],
   name:(l,n)=>`Level ${l}, puzzle ${n}`,level:l=>`Level ${l}`,solved:'Solved',
   tip:['Push to roll. Straddle the low hedge with the legs to get over it.','You can’t land on a badger.','You can pass with a badger between the legs.'],
   play:'Push, or tap an arrow, to roll.',badger:'A badger is on that spot.',wall:'The high hedge is in the way.',gate:'Straddle the low hedge with the legs to get over it.',hinted:'Roll in the direction of the yellow arrow.',
@@ -17,9 +17,9 @@ const TX={
   board:'Game board. Roll the hedgehogs with the arrow keys.',how:[['Goal','Straddle the low hedge, then roll over it to Mom.'],['Roll','The piece tips over once, the way you push. Darker hedgehogs are the lower layer.'],['Badgers','Never land on one. Between the legs is fine.']]}
 };
 const icon=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-// 저장: i 현재 문제, m 풀던 기록, s 푼 문제. 문제 번호가 바뀌어도 기록이 유지되도록 문제 내용(id)으로 저장한다
-const KEY='rolling-hedgehogs-3';let S={i:0,m:{},s:{},snd:1,lang:'',view:0},rest={}; // rest: 지금 목록에 없는 문제를 푼 기록. 지우지 않고 그대로 둔다
-const numbered=(o,at)=>{const map=m=>Object.fromEntries(Object.entries(m||{}).map(([k,v])=>[at(k),v]).filter(([k])=>k>=0));return {i:Math.max(0,at(o.i)??0),m:map(o.m),s:map(o.s),snd:o.snd??1,lang:o.lang,view:o.view}};
+// 저장: i 현재 문제, m 풀던 기록, s 푼 문제, h 받은 힌트. 문제 번호가 바뀌어도 기록이 유지되도록 문제 내용(id)으로 저장한다
+const KEY='rolling-hedgehogs-3';let S={i:0,m:{},s:{},h:{},snd:1,lang:'',view:0},rest={}; // rest: 지금 목록에 없는 문제를 푼 기록. 지우지 않고 그대로 둔다
+const numbered=(o,at)=>{const map=m=>Object.fromEntries(Object.entries(m||{}).map(([k,v])=>[at(k),v]).filter(([k])=>k>=0));return {i:Math.max(0,at(o.i)??0),m:map(o.m),s:map(o.s),h:o.h||{},snd:o.snd??1,lang:o.lang,view:o.view}};
 try{const read=k=>{const o=JSON.parse(localStorage.getItem(k));return o&&typeof o==='object'?o:null},no=new Map(PUZZLES.map((p,i)=>[p.id,i]));let o;
   if(o=read(KEY)){S=numbered(o,k=>no.get(k)??-1);rest=Object.fromEntries(Object.entries(o.s||{}).filter(([k])=>!no.has(k)))}else if(o=read('rolling-hedgehogs-2'))S=numbered(o,k=>OLD300[k]??-1);else if(o=read('rolling-hedgehogs-1'))S=numbered(o,k=>OLD60[k]??-1);
 }catch(e){}
@@ -92,28 +92,31 @@ const ease=k=>k<.5?2*k*k:1-2*(1-k)*(1-k);
 function play(d,from,to,ms,end){anim={d,ms:calm()?0:ms,t0:performance.now(),f:k=>from+(to-from)*(k+ease(k))/2,end};paint()}
 
 function say(k){tipKey=k;const v=t()[k];$('tip').textContent=k==='tip'?(v[S.i]||t().play):v}
-function info(){$('count').hidden=!S.s[S.i];$('undo').disabled=!log.length||won(cells);$('reset').disabled=!log.length;$('hint').disabled=won(cells)}
+function info(){$('count').hidden=!S.s[S.i];$('undo').disabled=!log.length||won(cells);$('reset').disabled=!log.length;$('hint').disabled=won(cells)||!left();$('hint').lastChild.textContent=t().hint+' '+left();$('hint').setAttribute('aria-label',t().left(left()))}
+// 힌트 횟수: 한 판에 HINTS번. 힌트를 받은 상태와 답을 문제별로 저장해, 되돌리기나 처음부터로 늘어나지 않고 같은 상태에서는 다시 보여 준다. 풀면 지운다
+const HINTS=3,here=()=>cells.map(String).sort().join(' '),told=()=>S.h[P.id]||{},left=()=>Math.max(0,HINTS-Object.keys(told()).length);
+function aid(){hint=won(cells)?null:S.i===0?solve(cells,P.bad)[0]:told()[here()]||null}   // 횟수를 쓰지 않는 힌트: 첫 문제의 안내와 이미 받은 힌트
 function load(i,replay){
   S.i=i;P=PUZZLES[i];cells=flat(P.cells);M=I3;log='';anim=drag=mark=hint=null;alert={};queue=[];wait=null;show=null;$('win').hidden=true;
   if(replay)for(const d of String(S.m[i]||'')){if(!DIR[d]||!free(d)||won(cells))break;step(d);log+=d}
   if(won(cells)){load(i);return}
   S.m[i]=log;
   $('name').textContent=t().name(levelOf(i)+1,i-START[levelOf(i)]+1);$('prev').disabled=!i;$('next').disabled=i===PUZZLES.length-1;
-  if(i===0)hint=solve(cells,P.bad)[0];say('tip');info();save();paint();if(!i&&!log&&fresh())teach(500,true);
+  aid();say('tip');info();save();paint();if(!i&&!log&&fresh())teach(500,true);
 }
 function move(d){                       // 굴리기 시도. 막히면 조금 기울었다가 돌아온다
   if(anim){if(queue.length<2)queue.push(d);return}
   show=null;if(won(cells))return;const b=blocked(roll(cells,d),P.bad);
   if(b){mark={cells:landing(d),ok:false};if(!b.wall)for(const p of b.cells)alert[[p[0],p[1]]]=1;const gate=b.wall&&d==='U'&&b.cells.some(p=>p[1]===-1&&GATE.includes(p[0]));say(gate?'gate':b.wall?'wall':'badger');sound.bump();queue=[];
     const back=()=>play(d,.3,0,170,()=>{mark=null;alert={};paint();if(gate&&!queue.length)teach(100)});play(d,0,.3,150,back);return}
-  mark={cells:landing(d),ok:true};const auto=S.i===0;hint=null;
+  mark={cells:landing(d),ok:true};hint=null;
   play(d,0,Math.PI/2,ROLL,()=>{step(d);log+=d;S.m[S.i]=log;mark=null;sound.roll();if(tipKey!=='tip')say('tip');
-    if(won(cells)){queue=[];finish()}else if(auto)hint=solve(cells,P.bad)[0];info();save();paint()});
+    if(won(cells)){queue=[];finish()}else aid();info();save();paint()});
 }
 function undo(){if(anim){wait=undo;return}show=null;if(!log||won(cells))return;const d=BACK[log.slice(-1)];hint=null;say('tip');
-  play(d,0,Math.PI/2,ROLL,()=>{step(d);log=log.slice(0,-1);S.m[S.i]=log;sound.roll();if(S.i===0)hint=solve(cells,P.bad)[0];info();save();paint()})}
+  play(d,0,Math.PI/2,ROLL,()=>{step(d);log=log.slice(0,-1);S.m[S.i]=log;sound.roll();aid();info();save();paint()})}
 function finish(){winAt=performance.now();
-  S.s[S.i]=1;S.m[S.i]='';
+  S.s[S.i]=1;S.m[S.i]='';delete S.h[P.id];
   sound.win();$('wt').textContent=t().win;$('wr').textContent=t().done(solved());
   $('go').hidden=S.i===PUZZLES.length-1;$('win').hidden=false;($('go').hidden?$('again'):$('go')).focus({preventScroll:true});save();
 }
@@ -130,7 +133,7 @@ cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
 document.addEventListener('keydown',e=>{if($('list').open)return;const d={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];
   if(d&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();if(!drag)move(d)}else if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}});
 $('undo').onclick=undo;$('reset').onclick=()=>load(S.i);$('again').onclick=()=>load(S.i);
-const help=()=>{if(anim){wait=help;return}if(won(cells))return;hint=solve(cells,P.bad)[0];say('hinted');save();paint()};$('hint').onclick=help;
+const help=()=>{if(anim){wait=help;return}if(won(cells))return;aid();if(!hint){if(!left())return;hint=solve(cells,P.bad)[0];S.h[P.id]={...told(),[here()]:hint}}say('hinted');info();save();paint()};$('hint').onclick=help;
 $('go').onclick=$('next').onclick=()=>{if(S.i<PUZZLES.length-1)load(S.i+1,true)};$('prev').onclick=()=>{if(S.i)load(S.i-1,true)};
 $('open').onclick=()=>{tab=levelOf(S.i);list();$('list').showModal();const c=$('lv').querySelector('[aria-current]');c&&c.scrollIntoView&&c.scrollIntoView({block:'center'})};
 $('shut').onclick=()=>$('list').close();$('list').onclick=e=>{if(e.target===$('list'))$('list').close()};

@@ -58,6 +58,15 @@ push(18);g.ptr('pointerup',180+D[0]*18,250+D[1]*18);g.run(500);ok('slow short pu
  const tap={U:[cx,b[1]-18],D:[cx,b[3]+18],L:[b[0]-18,cy],R:[b[2]+18,cy]}[s[1]];g.ptr('pointerdown',...tap,2);g.ptr('pointerup',...tap,2);g.run(450);ok('right button ignored',g.S().m[0].length===1);g.ptr('pointerdown',...tap);g.ptr('pointerup',...tap);g.run(450);ok('tap arrow',g.S().m[0]===s.slice(0,2));
  g.ptr('pointerdown',180,250);g.ptr('pointermove',180,234);g.ptr('pointercancel',180,234);g.run(450);ok('cancel',g.S().m[0].length===2);
  // 새로고침 복원, 손상된 저장값, 영어, 소리
+
+ {let a=boot({store:{at:{i:14}}});a.run(50);const X=a.W.T,Q=X.PUZZLES[14],n=()=>a.$('hint').textContent.trim(),raw=()=>JSON.parse(a.W.localStorage.getItem('rolling-hedgehogs-3')),tip=()=>/노란/.test(a.$('tip').textContent);let c=X.flat(Q.cells);
+  const go=()=>{const d=X.solve(c,Q.bad)[0];a.key(K[d]);c=X.roll(c,d);a.run(450)};ok('hint 3',n()==='힌트 3'&&!a.$('hint').disabled);
+  for(let k=0;k<3;k++){a.$('hint').click();ok('hint used '+k,n()==='힌트 '+(2-k)&&tip());a.$('hint').click();ok('same hint is free '+k,n()==='힌트 '+(2-k));if(k<2)go()}
+  ok('hint off',a.$('hint').disabled&&/0회 남음/.test(a.$('hint').getAttribute('aria-label')));const last=JSON.stringify(raw().h[Q.id]);go();a.$('hint').onclick();a.run(30);ok('no fourth hint',JSON.stringify(raw().h[Q.id])===last&&!tip());
+  a.$('undo').click();a.run(450);ok('undo keeps count',n()==='힌트 0');a.$('reset').click();a.run(450);ok('reset keeps count',n()==='힌트 0'&&a.$('hint').disabled);a.$('next').click();a.run(50);ok('next puzzle has 3',n()==='힌트 3');a.$('prev').click();a.run(50);ok('back keeps count',n()==='힌트 0');
+  a=boot({store:{'rolling-hedgehogs-3':JSON.stringify(raw())}});a.run(50);ok('reload keeps count',n()==='힌트 0');a.$('lang').click();ok('english',n()==='Hint 0');a.$('lang').click();
+  for(const d of X.solve(X.flat(Q.cells),Q.bad)){a.key(K[d]);a.run(450)}ok('won with no hints left',!a.$('win').hidden&&!raw().h[Q.id]);a.$('again').click();a.run(50);ok('new round has 3',n()==='힌트 3'&&!a.$('hint').disabled);
+  a=boot();a.run(50);a.$('hint').click();ok('guide is free',n()==='힌트 3')}
  const saved=g.W.localStorage.getItem('rolling-hedgehogs-3');let r=boot({store:{'rolling-hedgehogs-3':saved}});r.run(50);ok('restore',!r.$('undo').disabled&&r.S().m[0].length===2);r=boot({store:{'rolling-hedgehogs-1':'{"i":13,"m":{},"s":{"0":3,"13":2,"59":1},"snd":0,"lang":"en"}'}});r.run(50);{const F=r.W.T.OLD60;ok('old save moved',r.S().i===Math.max(0,F[13])&&!!r.S().s[0]&&Object.keys(r.S().s).length===[0,13,59].filter(i=>F[i]>=0).length&&r.S().lang==='en');
   const O=r.W.T.OLD300,kept=O.filter(j=>j>=0),at=O.findIndex(j=>j>20);r=boot({store:{'rolling-hedgehogs-2':JSON.stringify({i:at,m:{},s:Object.fromEntries(O.map((_,i)=>[i,1])),snd:1,lang:'ko'})}});r.run(50);const k=Object.keys(r.S().s).map(Number);ok('300 save: kept puzzles solved',k.length===kept.length&&kept.every(j=>k.includes(j))&&r.S().i===O[at]);
   // 380문제 판 기록: 남은 문제는 표시하고, 뺀 문제의 기록도 저장소에 남긴다

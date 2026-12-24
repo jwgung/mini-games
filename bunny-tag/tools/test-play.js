@@ -57,6 +57,14 @@ for(let i=12;i<30;i++){const P=MAPS[i],v=G.makeView(P,378,480);a=open(at(i));let
  E.solve(P,P.start).forEach((q,n)=>{a.key(q);play(n%3?80:9);if(n%5===4)a.$('hint').onclick()});play(200);ok('no skipped movement '+(i+1),!skip)}
 for(const i of [7,20,29]){const T=Date.now();a=open(at(i));a.$('hint').onclick();ok(`hint ${i} ${Date.now()-T}ms`,a.text('tip')==='노란 화살표 방향으로 가세요.'&&Date.now()-T<2500);await tick();a.run(60);a.shot('hint'+i)}
 // 풀 수 없는 상태가 있는 문제에서 안내를 확인한다
+// 힌트는 한 판에 세 번. 되돌리기, 처음부터, 다시 열기, 다른 문제로는 늘어나지 않고 풀면 다시 세 번이다
+{const I=20,Q=PUZZLES[I],P=MAPS[I],n=()=>a.text('hint').trim(),tip='노란 화살표 방향으로 가세요.';a=open(at(I));ok('hint 3',n()==='힌트 3'&&!a.$('hint').disabled);
+ let s=P.start;const go=()=>{const q=E.solve(P,s)[0];a.key(q);s=E.step(P,s,q);a.run(1500)};for(let k=0;k<3;k++){a.$('hint').onclick();ok('hint used '+k,n()==='힌트 '+(2-k));a.$('hint').onclick();ok('same hint is free '+k,n()==='힌트 '+(2-k)&&a.text('tip')===tip);if(k<2)go()}
+ ok('hint off',a.$('hint').disabled&&/0회 남음/.test(a.$('hint').getAttribute('aria-label')));const last=JSON.stringify(a.st().h[Q.id]);go();a.$('hint').onclick();ok('no fourth hint',JSON.stringify(a.st().h[Q.id])===last&&a.text('tip')!==tip);
+ a.$('undo').onclick();ok('undo keeps count',n()==='힌트 0');a.$('reset').onclick();ok('reset keeps count',n()==='힌트 0'&&a.$('hint').disabled);a.$('next').onclick();ok('next puzzle has 3',n()==='힌트 3');a.$('prev').onclick();ok('back keeps count',n()==='힌트 0');
+ a=open(a.store());ok('reload keeps count',n()==='힌트 0');a.$('lang').onclick();ok('english',n()==='Hint 0');a.$('lang').onclick();
+ for(const q of E.solve(P,P.start)){a.key(q);a.run(1500)}ok('won with no hints left',!a.$('win').hidden&&!a.st().h[Q.id]);a.$('again').onclick();ok('new round has 3',n()==='힌트 3'&&!a.$('hint').disabled);
+ a=open();a.$('hint').onclick();ok('guide is free',n()==='힌트 3')}
 {let done=false;for(let i=1;i<30&&!done;i++){const P=MAPS[i];let r=i*977+1;for(let z=0;z<30&&!done;z++){let s=P.start,m='';for(let k=0;k<14;k++){r=r*48271%2147483647;const q=r%4,u=E.step(P,s,q);if(!u||E.won(u))continue;s=u;m+='URDL'[q]}if(E.solve(P,s)===null){a=open(at(i,m));a.$('hint').onclick();ok('dead tip',/풀 수 없습니다/.test(a.text('tip'))&&a.$('undo').classList.contains('now'));done=true}}}if(!done)console.log('풀 수 없는 상태 없음(무작위 확인)')}
 a=open({},{nav:'en-US'});ok('en',a.text('title')==='Bunny Tag');a.$('lang').onclick();ok('ko',a.text('title')==='토끼 술래잡기');a=open({'mini-games-1':'{"lang":"en"}'});ok('lang from menu',a.text('title')==='Bunny Tag');
 a=open({},{calm:true});for(const q of E.solve(MAPS[0],MAPS[0].start)){a.key(q);a.run(30)}a.run(60);ok('calm win',!a.$('win').hidden);a.$('open').onclick();ok('list',a.$('lv').querySelectorAll('button').length===30&&a.$('lv').querySelectorAll('.ok').length===1);

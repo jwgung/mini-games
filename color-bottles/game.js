@@ -3,13 +3,13 @@
 const $=id=>document.getElementById(id);
 const START=SIZES.map((_,l)=>SIZES.slice(0,l).reduce((a,b)=>a+b,0)), levelOf=i=>START.filter(a=>a<=i).length-1;
 const TX={
- ko:{title:'색깔 물병 정리',lang:'English',undo:'되돌리기',reset:'처음부터',hint:'힌트',list:'문제 목록',prev:'이전 문제',next:'다음 문제',again:'다시 풀기',close:'닫기',hub:'게임 목록',inst:'앱 설치',ios:'Safari의 공유 버튼을 누르고 "홈 화면에 추가"를 선택하세요.',on:'소리 켜짐',off:'소리 꺼짐',
+ ko:{title:'색깔 물병 정리',lang:'English',undo:'되돌리기',reset:'처음부터',hint:'힌트',list:'문제 목록',prev:'이전 문제',next:'다음 문제',again:'다시 풀기',left:n=>`힌트, ${n}회 남음`,close:'닫기',hub:'게임 목록',inst:'앱 설치',ios:'Safari의 공유 버튼을 누르고 "홈 화면에 추가"를 선택하세요.',on:'소리 켜짐',off:'소리 꺼짐',
   name:(l,n)=>`${l}단계 ${n}번`,level:l=>`${l}단계`,solved:'푼 문제',
   play:'병을 누르고, 물을 부을 병을 누르세요.',to:'물을 부을 병을 누르세요.',color:'맨 위의 색이 다르면 부을 수 없습니다.',max:'가득 찬 병에는 부을 수 없습니다.',stuck:'부을 수 있는 병이 없습니다. 되돌리기를 누르세요.',dead:'지금 상태에서는 풀 수 없습니다. 되돌리기를 누르세요.',lost:'힌트를 찾지 못했습니다. 되돌리기를 누르고 다시 시도하세요.',hinted:'노란 화살표를 따라 누르세요.',
   win:'정리 완료',done:n=>`푼 문제 ${n} / ${PUZZLES.length}`,colors:['빨강','주황','노랑','초록','파랑','보라','분홍','청록','갈색'],
   bottle:(n,b,s)=>`${n}번 병, ${b||'빈 병'}${s?', '+s:''}`,sealed:'완성',picked:'선택됨',units:(c,n)=>`${c} ${n}칸`,board:'물병',
   how:[['목표','같은 색을 한 병에 모두 모읍니다.'],['붓기','병을 누르고, 물을 부을 병을 누릅니다.'],['규칙','맨 위의 색이 같거나 빈 병이면 부을 수 있습니다.']]},
- en:{title:'Color Bottles',lang:'한국어',undo:'Undo',reset:'Restart',hint:'Hint',list:'Puzzles',prev:'Previous puzzle',next:'Next puzzle',again:'Play again',close:'Close',hub:'All games',inst:'Install app',ios:'In Safari, tap the Share button, then choose "Add to Home Screen".',on:'Sound on',off:'Sound off',
+ en:{title:'Color Bottles',lang:'한국어',undo:'Undo',reset:'Restart',hint:'Hint',list:'Puzzles',prev:'Previous puzzle',next:'Next puzzle',again:'Play again',left:n=>`Hint, ${n} left`,close:'Close',hub:'All games',inst:'Install app',ios:'In Safari, tap the Share button, then choose "Add to Home Screen".',on:'Sound on',off:'Sound off',
   name:(l,n)=>`Level ${l}, puzzle ${n}`,level:l=>`Level ${l}`,solved:'Solved',
   play:'Tap a bottle, then tap where to pour it.',to:'Tap the bottle to pour into.',color:'The top colors must match.',max:'That bottle is full.',stuck:'There is nowhere left to pour. Tap Undo.',dead:'This can’t be solved from here. Tap Undo.',lost:'No hint found. Tap Undo and try again.',hinted:'Follow the yellow arrow.',
   win:'All sorted',done:n=>`Solved ${n} / ${PUZZLES.length}`,colors:['red','orange','yellow','green','blue','purple','pink','teal','brown'],
@@ -17,9 +17,9 @@ const TX={
   how:[['Goal','Collect each color in one bottle.'],['Pour','Tap a bottle, then tap where to pour it.'],['Rule','Pour onto the same color or into an empty bottle.']]}
 };
 const icon=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-// 저장: i 현재 문제, m 풀던 기록(두 글자가 한 수), s 푼 문제. 문제 내용(id)으로 저장해 번호가 바뀌어도 유지된다
-const KEY='color-bottles-1';let S={i:0,m:{},s:{},snd:1,lang:''};
-try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object')S={i:Math.max(0,PUZZLES.findIndex(p=>p.id===o.i)),m:o.m||{},s:o.s||{},snd:o.snd??1,lang:o.lang}}catch(e){}
+// 저장: i 현재 문제, m 풀던 기록(두 글자가 한 수), s 푼 문제, h 받은 힌트. 문제 내용(id)으로 저장해 번호가 바뀌어도 유지된다
+const KEY='color-bottles-1';let S={i:0,m:{},s:{},h:{},snd:1,lang:''};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object')S={i:Math.max(0,PUZZLES.findIndex(p=>p.id===o.i)),m:o.m||{},s:o.s||{},h:o.h||{},snd:o.snd??1,lang:o.lang}}catch(e){}
 if(!TX[S.lang])try{S.lang=JSON.parse(localStorage.getItem('mini-games-1')).lang}catch(e){}   // 게임 목록에서 고른 언어
 if(!TX[S.lang])S.lang=/^ko/i.test(navigator.language||'ko')?'ko':'en';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...S,i:PUZZLES[S.i].id}))}catch(e){}};
@@ -68,12 +68,14 @@ const stream=[];
 function settle(...who){anims=anims.filter(a=>!who.some(i=>a.i===i||a.j===i));}
 
 function say(k){tipKey=k;$('tip').textContent=t()[k]}
-function info(){$('count').hidden=!S.s[id()];$('undo').disabled=!past.length||!!winAt;$('reset').disabled=!past.length||!!winAt;$('hint').disabled=!!winAt;$('undo').classList.toggle('now',tipKey==='stuck'||tipKey==='dead')}
+function info(){$('count').hidden=!S.s[id()];$('undo').disabled=!past.length||!!winAt;$('reset').disabled=!past.length||!!winAt;$('hint').disabled=!!winAt||!left();$('hint').lastChild.textContent=t().hint+' '+left();$('hint').setAttribute('aria-label',t().left(left()));$('undo').classList.toggle('now',tipKey==='stuck'||tipKey==='dead')}
 const label=i=>t().bottle(i+1,runsOf(s[i]).reverse().map(([c,n])=>t().units(t().colors[c],n)).join(', '),full(s[i])?t().sealed:sel===i?t().picked:'');
 function keys(){                                // 키보드와 화면 읽기 프로그램에서 쓰는 병 버튼
   const box=$('keys');if(box.children.length!==s.length)box.innerHTML=s.map((_,i)=>`<button type="button" data-i="${i}"></button>`).join('');
   s.forEach((b,i)=>{const e=box.children[i],k=L?L.k:40,[x,y]=L?L.at[i]:[0,0];e.setAttribute('aria-label',label(i));e.setAttribute('aria-pressed',sel===i);e.style.cssText=`left:${x-.62*k}px;top:${y-(H+.2)*k}px;width:${1.24*k}px;height:${(H+.3)*k}px`})}
-function auto(){hint=null;if(S.i===0&&!S.s[id()]&&!won(s)){const r=solve(s);if(r&&r.length)hint=r[0]}}
+// 힌트 횟수: 한 판에 HINTS번. 힌트를 받은 상태와 답을 문제별로 저장해, 되돌리기나 처음부터로 늘어나지 않고 같은 상태에서는 다시 보여 준다. 풀면 지운다
+const HINTS=3,here=()=>s.join('|'),told=()=>S.h[id()]||{},left=()=>Math.max(0,HINTS-Object.keys(told()).length);
+function auto(){hint=told()[here()]||null;if(!hint&&S.i===0&&!S.s[id()]&&!won(s)){const r=solve(s);if(r&&r.length)hint=r[0]}}
 function load(i,replay){
   S.i=i;P=PUZZLES[i];s=[...P.b];past=[];sel=-1;anims=[];hint=null;bump=null;winAt=0;$('win').hidden=true;$('bar').hidden=false;
   if(replay)for(const m of String(S.m[P.id]||'').match(/../g)||[]){const a=parseInt(m[0],36),b=parseInt(m[1],36);if(!(a<s.length&&b<s.length)||!amount(s,a,b))break;past.push([s,m]);s=pour(s,a,b)}
@@ -89,18 +91,18 @@ function tap(i){                                // 병 누르기
   if(winAt)return;if(i<0){if(sel>=0){sel=-1;say('play');auto()}}
   else if(sel<0)pick(i);
   else if(i===sel){sel=-1;sound.put();say('play');auto()}
-  else{const n=amount(s,sel,i);if(n)go(sel,i,n);else{const why=s[i].length>=CAP?'max':'color';bump={i,t:performance.now()};sound.no();const f=full(s[i]);if(f||!pick(i))sel=-1;if(!f)auto();say(why)}}
+  else{const n=amount(s,sel,i);if(n)go(sel,i,n);else{const why=s[i].length>=CAP?'max':'color';bump={i,t:performance.now()};sound.no();const f=full(s[i]);if(f||!pick(i))sel=-1;auto();say(why)}}
   info();keys();paint()}
 function go(i,j,n){
   settle(i,j);const a={i,j,n,from:s[i],to:s[j],t0:performance.now()};past.push([s,i.toString(36)+j.toString(36)]);s=pour(s,i,j);sel=-1;log();
   const still=calm(),end=still?0:T1+flow(n);if(!still)anims.push(a);sound.pour(a.to.length,n,still?0:T1/1000);
   if(full(s[j])){corks[j]=still?0:a.t0+end;sound.cork(end/1000)}
   auto();say('play');stuck();
-  if(won(s)){winAt=a.t0+end+(still?0:420);hint=null;S.s[P.id]=1;delete S.m[P.id];sound.win(end/1000+.3)}
+  if(won(s)){winAt=a.t0+end+(still?0:420);hint=null;S.s[P.id]=1;delete S.m[P.id];delete S.h[P.id];sound.win(end/1000+.3)}
   save()}
 function undo(){if(!past.length||winAt)return;s=past.pop()[0];anims=[];sel=-1;for(const j in corks)if(!full(s[j]))delete corks[j];log();sound.put();auto();say('play');stuck();info();save();keys();paint()}
 function showWin(){const x=t();$('wt').textContent=x.win;$('go').hidden=S.i===PUZZLES.length-1;$('bar').hidden=true;$('win').hidden=false;say('win');$('tip').textContent=x.done(solved());($('go').hidden?$('again'):$('go')).focus({preventScroll:true})}
-function help(){if(winAt)return;anims=[];sel=-1;const r=solve(s);if(r&&r.length){hint=r[0];say('hinted')}else{hint=null;say(r===null?'dead':'lost')}info();keys();paint()}
+function help(){if(winAt)return;auto();if(!hint&&!left())return;anims=[];sel=-1;const r=hint?[hint]:solve(s);if(r&&r.length){if(!hint){hint=r[0];S.h[id()]={...told(),[here()]:hint};save()}say('hinted')}else say(r===null?'dead':'lost');info();keys();paint()}
 
 // 입력: 병을 차례로 누르거나, 병에서 병으로 끈다
 const at=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,k=L.k;return L.at.findIndex(([a,b])=>Math.abs(x-a)<Math.min(.72*k,L.gap/2)&&y<b+.3*k&&y>b-(H+.7)*k)};

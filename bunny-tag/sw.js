@@ -1,5 +1,5 @@
 // 오프라인 실행: 첫 방문 때 게임 파일을 모두 저장한다. V는 tools/build.py가 파일 내용의 해시로 바꾼다
-const V = "84eed93b", PREFIX = "mini-games-bunny-tag-", CACHE = PREFIX + V, Q = "?v=" + V;
+const V = "dac61e84", PREFIX = "mini-games-bunny-tag-", CACHE = PREFIX + V, Q = "?v=" + V;
 const FILES = ["engine.js" + Q, "puzzles.js" + Q, "draw.js" + Q, "game.js" + Q, "bunnies.webp" + Q, "manifest.webmanifest", "icons/icon-192.png",
   "fonts/title-latin.woff2" + Q, "fonts/title-ko.woff2" + Q, "fonts/text-latin.woff2" + Q, "fonts/text-ko.woff2" + Q, "fonts/bold-latin.woff2" + Q, "fonts/bold-ko.woff2" + Q];
 
