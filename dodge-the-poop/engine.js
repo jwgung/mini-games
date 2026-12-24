@@ -30,13 +30,13 @@ function drop(g){                              // 똥 하나를 떨어뜨린다.
   }
   return null;
 }
-// dir: -1 왼쪽, 1 오른쪽, 0 멈춤. 일어난 일은 g.log에 쌓인다
+// dir: -1 왼쪽, 1 오른쪽, 0 멈춤. 사이 값이면 그만큼 천천히 움직인다. 일어난 일은 g.log에 쌓인다
 function step(g,dir,dt=STEP){
   if(g.over)return;g.t+=dt;g.safe=Math.max(0,g.safe-dt);
   const a=!dir?KID.stop:g.v*dir<0?KID.turn:KID.acc,want=dir*KID.max;
   g.v=g.v<want?Math.min(want,g.v+a*dt):Math.max(want,g.v-a*dt);g.x+=g.v*dt;
   if(g.x<KID.half){g.x=KID.half;g.v=0}if(g.x>W-KID.half){g.x=W-KID.half;g.v=0}
-  if(dir)g.face=dir;g.run=Math.abs(g.v)>.6?g.run+Math.abs(g.v)*dt:0;
+  if(dir)g.face=Math.sign(dir);g.run=Math.abs(g.v)>.6?g.run+Math.abs(g.v)*dt:0;
   g.next-=dt;if(g.next<=0){drop(g);g.next+=(.65+.7*g.rand())/perSecond(g.t)}
   if(g.level>1&&!g.item&&!g.umb&&(g.nextItem-=dt)<=0){g.item={x:1+g.rand()*(W-2),y:g.h+1,rest:0};g.nextItem=13+g.rand()*7}
   if(g.item){const i=g.item;if(i.y>.95)i.y=Math.max(.95,i.y-g.h/4.2*dt);else i.rest+=dt;

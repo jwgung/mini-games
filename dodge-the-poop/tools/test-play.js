@@ -1,7 +1,7 @@
 // 모의 플레이 검사. 사용: node tools/test-play.js [그림을 저장할 폴더] (npm jsdom, @napi-rs/canvas 필요. NODE_PATH로 위치 지정)
 const fs=require('fs'),path=require('path'),{JSDOM}=require('jsdom'),{createCanvas,loadImage,GlobalFonts}=require('@napi-rs/canvas'),D=path.join(__dirname,'..')+'/',OUT=process.argv[2];
 let art;const E=require(D+'engine.js');
-function boot({hub,w=390,h=420,store,lang='ko-KR',dpr=2,ua}={}){
+function boot({hub,w=390,h=420,store,lang='ko-KR',dpr=2,ua,sensor,angle=0}={}){
   const html=fs.readFileSync(D+'index.html','utf8').replace(/<script src[^]*?<\/script>/g,'').replace(/<link[^>]*>/g,''),dom=new JSDOM(html,{url:'https://example.test/mini-games/dodge-the-poop/',runScripts:'outside-only'}),W=dom.window,errs=[];
   let now=1000,raf=[],timers=[];W.requestAnimationFrame=f=>raf.push(f);W.performance.now=()=>now;W.setTimeout=(f,ms)=>timers.push([now+ms,f]);Object.defineProperty(W.navigator,'language',{value:lang});
   if(store!==undefined)W.localStorage.setItem('dodge-the-poop-1',store);
@@ -10,11 +10,15 @@ function boot({hub,w=390,h=420,store,lang='ko-KR',dpr=2,ua}={}){
   Object.defineProperty(W.HTMLCanvasElement.prototype,'clientWidth',{get(){return this.id==='cv'?w:112}});Object.defineProperty(W.HTMLCanvasElement.prototype,'clientHeight',{get(){return this.id==='cv'?h:78}});
   W.HTMLCanvasElement.prototype.getBoundingClientRect=()=>({left:0,top:0,width:w,height:h});W.devicePixelRatio=dpr;W.ResizeObserver=class{constructor(f){W._ro=f}observe(){}};
   W.Image=function(){return {}};W.addEventListener('error',e=>errs.push(e.message));
+  // 센서: 'free' 권한 없이 값이 온다(Android), 'granted'·'denied' 물어봐야 한다(iOS)
+  const log=[],turn={angle,type:'portrait-primary',lock:async t=>void log.push('lock '+t),unlock:()=>log.push('unlock'),addEventListener:(t,f)=>turn.f=f};
+  if(sensor){W.DeviceOrientationEvent=class{};if(sensor!=='free')W.DeviceOrientationEvent.requestPermission=async()=>(log.push('ask'),sensor);Object.defineProperty(W.navigator,'maxTouchPoints',{value:5,configurable:true});Object.defineProperty(W.screen,'orientation',{value:turn,configurable:true});W.navigator.wakeLock={request:async()=>(log.push('awake'),{release:async()=>void log.push('sleep')})}}
   let src=['engine','draw','game'].map(f=>fs.readFileSync(D+f+'.js','utf8')).join('\n;\n').replace("const cv=$('cv')","window.T={art,get G(){return G},get mode(){return mode},set G(v){G=v}};const cv=$('cv')");
   W.eval(src);W.T.art.img=art;W.T.art.ready();
   const $=i=>W.document.getElementById(i),run=(ms,dt=1000/60)=>{const end=now+ms;while(now<end-1e-6){now+=dt;for(const x of timers.filter(x=>x[0]<=now)){timers.splice(timers.indexOf(x),1);x[1]()}const q=raf;raf=[];q.forEach(f=>f(now))}};
   const key=(t,k,o={})=>(o.on||W.document.body).dispatchEvent(new W.KeyboardEvent(t,{key:k,bubbles:true,cancelable:true,...o})),ptr=(t,id,x,on=$('cv'),b=0)=>{const e=new W.MouseEvent(t,{clientX:x,clientY:9,button:b,bubbles:true,cancelable:true});Object.defineProperty(e,'pointerId',{value:id});on.dispatchEvent(e)};
-  return {size:v=>h=v,W,$,run,key,ptr,errs,T:W.T,calm:()=>{W.T.G.next=1e9;W.T.G.nextItem=1e9},S:()=>JSON.parse(W.localStorage.getItem('dodge-the-poop-1')),shot:n=>OUT&&fs.writeFileSync(`${OUT}/${n}.png`,$('cv')._c.toBuffer('image/png')),pic:(id,n)=>OUT&&fs.writeFileSync(`${OUT}/${n}.png`,$(id)._c.toBuffer('image/png'))};
+  const pose=(beta,gamma)=>W.dispatchEvent(Object.assign(new W.Event('deviceorientation'),{alpha:0,beta,gamma})),rotate=a=>{turn.angle=a;turn.f()};
+  return {log,pose,rotate,size:v=>h=v,W,$,run,key,ptr,errs,T:W.T,calm:()=>{W.T.G.next=1e9;W.T.G.nextItem=1e9},S:()=>JSON.parse(W.localStorage.getItem('dodge-the-poop-1')),shot:n=>OUT&&fs.writeFileSync(`${OUT}/${n}.png`,$('cv')._c.toBuffer('image/png')),pic:(id,n)=>OUT&&fs.writeFileSync(`${OUT}/${n}.png`,$(id)._c.toBuffer('image/png'))};
 }
 const poop=(x,y,o={})=>({x,y,s:1,v:4,kind:'normal',spin:0,...o});
 (async()=>{const m=await loadImage(D+'art.webp');art=createCanvas(m.width,m.height);art.getContext('2d').drawImage(m,0,0);let pass=0,fail=0;const ok=(n,c)=>{c?pass++:(fail++,console.log('FAIL',n))};
@@ -39,6 +43,23 @@ const poop=(x,y,o={})=>({x,y,s:1,v:4,kind:'normal',spin:0,...o});
  {const q=boot(),b=q.$('snd');b.focus();b.dispatchEvent(new q.W.MouseEvent('click',{bubbles:true,detail:1}));ok('no focus after click',q.W.document.activeElement!==b);const h=boot({hub:'en'});ok('language from hub',h.$('title').textContent==='Dodge the Poop')}
  // 키보드로 누르는 이동 버튼
  r=boot();r.key('keydown',' ',{on:r.$('left')});ok('focus+space starts',r.T.mode==='play');r.calm();r.run(200);ok('focus+space moves',r.T.G.v<0);r.key('keyup',' ',{on:r.$('left')});r.run(300);ok('stops',r.T.G.v===0);
+ // 기울이기. gamma가 +면 오른쪽 가장자리가, beta가 +면 아래쪽 가장자리가 내려간 자세다
+ const tick=()=>new Promise(f=>setImmediate(f)),ON='{"best":9,"tilt":1}',tilted=(o={})=>{const q=boot({sensor:'free',store:ON,...o});q.pose(45,0);q.$('go').click();q.calm();q.run(20);return q};
+ r=boot();r.pose(null,null);ok('no sensor, no button',r.$('tilt').hidden&&!r.$('bar').classList.contains('tri'));
+ r=boot({sensor:'free',store:'{"best":9,"snd":1,"lang":"ko"}'});ok('hidden until a reading',r.$('tilt').hidden);r.pose(45,20);ok('button',!r.$('tilt').hidden&&r.$('tilt').textContent==='기울이기 꺼짐'&&/기울이기/.test(r.$('how').textContent));r.$('go').click();r.calm();r.run(600);ok('off by default',r.T.G.x===5&&!r.log.length);
+ r.pose(45,0);r.$('tilt').click();r.run(20);ok('turned on and saved',r.S().tilt===1&&r.S().best===9&&r.$('tilt').textContent==='기울이기 켜짐'&&r.$('tilt').getAttribute('aria-pressed')==='true');r.pose(45,25);r.run(500);ok('right',r.T.G.x>6&&r.T.G.face===1);r.pose(45,-25);r.run(900);ok('left',r.T.G.v<0);r.pose(45,0);r.run(500);ok('level stops',r.T.G.v===0);
+ r.T.G.x=6;r.pose(45,25);r.key('keydown','ArrowLeft');r.run(400);ok('key first',r.T.G.v<0);r.key('keyup','ArrowLeft');r.run(400);ok('back to tilt',r.T.G.v>0);r.ptr('pointerdown',1,20);r.run(400);ok('touch first',r.T.G.v<0);r.ptr('pointerup',1,20);
+ r.$('tilt').click();r.run(500);ok('turned off',r.S().tilt===0&&r.T.G.v===0);
+ for(const [n,a,b,c,d] of [['upright',0,85,60,1],['flat',0,5,15,1],['above the face',0,120,-20,1],['landscape, top left',90,15,-45,1],['landscape, top left, other way',90,-15,-45,-1],['landscape, top right',270,-15,45,1],['upside down',180,-45,-20,1]]){const q=boot({sensor:'free',store:ON,angle:a});q.pose(a===90||a===270?0:b,a===90?-45:a===270?45:0);q.$('go').click();q.calm();q.run(20);q.pose(b,c);q.run(400);ok('pose '+n,Math.sign(q.T.G.v)===d)}
+ {const at=c=>{const q=tilted();q.pose(0,c);q.run(500);return q.T.G.v},v=[2,6,10,16,40].map(at);ok('speed follows the angle '+v.map(x=>x.toFixed(1)),v[0]===0&&v[1]>0&&v[1]<v[2]&&v[2]<v[3]&&Math.abs(v[3]-8.75)<.1&&v[4]===8.75)}
+ r=tilted();for(let i=0;i<120;i++){r.pose(45+Math.sin(i)*1.5,Math.sin(i*2.1)*2.5);r.run(1000/60)}ok('shaking hands do not move',r.T.G.x===5);
+ r=boot({sensor:'free',store:ON});r.pose(0,35);r.$('go').click();r.calm();r.run(400);ok('starts tilted: that pose is neutral',r.T.G.x===5);r.pose(0,55);r.run(300);ok('and leans from there',r.T.G.v>0);r.$('pause').click();r.pose(0,0);r.$('pause').click();r.run(400);ok('neutral again after pause',r.T.G.v===0);
+ ok('ready text',(q=>(q.pose(45,0),q.$('lang').click(),q.$('lang').click(),/기울인/.test(q.$('wr').textContent)))(boot({sensor:'free',store:ON})));
+ r=tilted();await tick();ok('screen stays on',r.log.join()==='awake,lock portrait-primary');r.rotate(90);await tick();ok('rotation pauses',r.T.mode==='pause'&&r.log.slice(2).sort().join()==='sleep,unlock');r.$('go').click();await tick();r.T.G.poops=[poop(r.T.G.x,3)];r.run(900);await tick();ok('released when over',r.T.mode==='over'&&r.log.filter(x=>x==='awake').length===2&&r.log.filter(x=>x==='sleep').length===2);ok('tilt no errors',!r.errs.length);
+ r=boot({sensor:'granted'});ok('ios button',!r.$('tilt').hidden&&!r.log.length);r.$('go').click();r.calm();ok('ios never asks unless wanted',!r.log.length);r.$('tilt').click();await tick();ok('ios asks once, paused',r.T.mode==='pause'&&r.log.join()==='ask'&&r.S().tilt===1);r.pose(45,0);r.$('go').click();r.run(50);r.pose(45,30);r.run(400);ok('ios tilt',r.T.G.v>0);
+ r=boot({sensor:'granted',store:ON});r.$('go').click();await tick();ok('ios asks again on start',r.T.mode==='play'&&r.log[0]==='ask');
+ r=boot({sensor:'denied',store:ON});r.$('go').click();await tick();ok('denied: plays with buttons',r.T.mode==='play'&&r.$('tilt').textContent==='기울이기 꺼짐'&&/켜지지/.test(r.$('tip').textContent)&&!r.log.includes('awake'));r.$('tilt').click();await tick();ok('denied again',r.$('tilt').getAttribute('aria-pressed')==='false'&&!r.errs.length);
+ r=boot();r.$('go').click();r.calm();
  // 크기가 바뀌어도 비율 유지
  r.T.G.poops=[poop(3,5,{v:0})];const k=5/r.T.G.h;r.size(700);r.W._ro();ok('resize',Math.abs(r.T.G.poops[0].y/r.T.G.h-k)<1e-9&&r.T.G.h>10);
  // 충돌: 그림이 실제로 겹칠 때만 맞는다
